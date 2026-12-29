@@ -225,13 +225,17 @@
   ],
   "thresholds": {
     "defender_snapshot_seconds": 15,
-    "discovery_split_ratio": 0.6,
+    "discovery_split_ratio": 0.5,
     "early_utility_window_seconds": 15,
+    "heldout_split_ratio": 0.3,
+    "lockbox_split_ratio": 0.2,
+    "max_fdr_q": 0.1,
     "max_tells_per_view": 5,
     "min_discovery_lift": 0.08,
     "min_discovery_n": 8,
     "min_heldout_lift": 0.03,
     "min_heldout_n": 5,
+    "permutation_count": 500,
     "schema_version": "1.0.0"
   }
 }

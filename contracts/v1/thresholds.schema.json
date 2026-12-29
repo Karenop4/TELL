@@ -7,10 +7,14 @@
   "required": [
     "schema_version",
     "discovery_split_ratio",
+    "heldout_split_ratio",
+    "lockbox_split_ratio",
     "min_discovery_n",
     "min_heldout_n",
     "min_discovery_lift",
     "min_heldout_lift",
+    "permutation_count",
+    "max_fdr_q",
     "max_tells_per_view",
     "defender_snapshot_seconds",
     "early_utility_window_seconds"
@@ -18,10 +22,14 @@
   "properties": {
     "schema_version": { "const": "1.0.0" },
     "discovery_split_ratio": { "type": "number", "exclusiveMinimum": 0.1, "exclusiveMaximum": 0.9 },
+    "heldout_split_ratio": { "type": "number", "exclusiveMinimum": 0.05, "exclusiveMaximum": 0.8 },
+    "lockbox_split_ratio": { "type": "number", "minimum": 0.0, "exclusiveMaximum": 0.5 },
     "min_discovery_n": { "type": "integer", "minimum": 1 },
     "min_heldout_n": { "type": "integer", "minimum": 1 },
     "min_discovery_lift": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
     "min_heldout_lift": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+    "permutation_count": { "type": "integer", "minimum": 50, "maximum": 10000 },
+    "max_fdr_q": { "type": "number", "exclusiveMinimum": 0.0, "maximum": 1.0 },
     "max_tells_per_view": { "type": "integer", "minimum": 1, "maximum": 5 },
     "defender_snapshot_seconds": { "type": "integer", "minimum": 1, "maximum": 60 },
     "early_utility_window_seconds": { "type": "integer", "minimum": 1, "maximum": 60 }

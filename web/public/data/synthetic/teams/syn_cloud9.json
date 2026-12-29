@@ -73,7 +73,29 @@
               "SYN-2005"
             ]
           },
+          "lockbox": {
+            "baseline": {
+              "ci_high": 0.589605,
+              "ci_low": 0.191495,
+              "k": 7,
+              "n": 19,
+              "rate": 0.368421
+            },
+            "conditional": {
+              "ci_high": 0.863156,
+              "ci_low": 0.305742,
+              "k": 5,
+              "n": 8,
+              "rate": 0.625
+            },
+            "lift": 0.256579,
+            "series_ids": [
+              "SYN-2005-LB"
+            ]
+          },
+          "p_value": 0.012,
           "position_semantics": "cast_position",
+          "q_value": 0.036,
           "status": "held",
           "tell_id": "syn_c9_lotus_atk_1"
         }
@@ -147,7 +169,29 @@
               "SYN-2005"
             ]
           },
+          "lockbox": {
+            "baseline": {
+              "ci_high": 0.586996,
+              "ci_low": 0.173097,
+              "k": 6,
+              "n": 17,
+              "rate": 0.352941
+            },
+            "conditional": {
+              "ci_high": 0.954413,
+              "ci_low": 0.300642,
+              "k": 3,
+              "n": 4,
+              "rate": 0.75
+            },
+            "lift": 0.397059,
+            "series_ids": [
+              "SYN-2005-LB"
+            ]
+          },
+          "p_value": 0.012,
           "position_semantics": "player_position",
+          "q_value": 0.036,
           "status": "held",
           "tell_id": "syn_c9_lotus_def_1"
         }
@@ -221,7 +265,29 @@
               "SYN-2005"
             ]
           },
+          "lockbox": {
+            "baseline": {
+              "ci_high": 0.639946,
+              "ci_low": 0.216111,
+              "k": 7,
+              "n": 17,
+              "rate": 0.411765
+            },
+            "conditional": {
+              "ci_high": 0.84178,
+              "ci_low": 0.250458,
+              "k": 4,
+              "n": 7,
+              "rate": 0.571429
+            },
+            "lift": 0.159664,
+            "series_ids": [
+              "SYN-2005-LB"
+            ]
+          },
+          "p_value": 0.012,
           "position_semantics": "contact_or_plant",
+          "q_value": 0.036,
           "status": "held",
           "tell_id": "syn_c9_haven_atk_1"
         }
@@ -295,7 +361,29 @@
               "SYN-2005"
             ]
           },
+          "lockbox": {
+            "baseline": {
+              "ci_high": 0.61359,
+              "ci_low": 0.184812,
+              "k": 6,
+              "n": 16,
+              "rate": 0.375
+            },
+            "conditional": {
+              "ci_high": 0.749542,
+              "ci_low": 0.15822,
+              "k": 3,
+              "n": 7,
+              "rate": 0.428571
+            },
+            "lift": 0.053571,
+            "series_ids": [
+              "SYN-2005-LB"
+            ]
+          },
+          "p_value": 0.012,
           "position_semantics": "player_position",
+          "q_value": 0.036,
           "status": "held",
           "tell_id": "syn_c9_haven_def_1"
         }

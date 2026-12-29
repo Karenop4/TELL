@@ -86,8 +86,11 @@
         "behavior_label",
         "position_semantics",
         "status",
+        "p_value",
+        "q_value",
         "discovery",
         "heldout",
+        "lockbox",
         "evidence_points"
       ],
       "properties": {
@@ -100,8 +103,11 @@
           "enum": ["cast_position", "contact_or_plant", "player_position"]
         },
         "status": { "enum": ["held", "broke", "insufficient_data"] },
+        "p_value": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 },
+        "q_value": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 },
         "discovery": { "$ref": "#/$defs/SplitMetrics" },
         "heldout": { "$ref": "#/$defs/SplitMetrics" },
+        "lockbox": { "$ref": "#/$defs/SplitMetrics" },
         "evidence_points": {
           "type": "array",
           "items": { "$ref": "#/$defs/EvidencePoint" }
