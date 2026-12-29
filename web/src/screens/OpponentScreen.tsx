@@ -48,6 +48,13 @@ export function OpponentScreen({
     (v) => v.map_id === selectedMapId && v.side === selectedSide,
   );
   const tells = (activeView?.tells ?? []).slice(0, 5);
+  const heldCount = tells.filter((t) => t.status === "held").length;
+  const brokeCount = tells.filter((t) => t.status === "broke").length;
+  const insuffCount = tells.filter((t) => t.status === "insufficient_data").length;
+  const coachTakeaway =
+    heldCount > 0
+      ? `Start with the ${heldCount} green Verified ${heldCount === 1 ? "Tell" : "Tells"} — ${heldCount === 1 ? "it" : "they"} repeated in later matches.`
+      : "No habits held up on later matches here yet — avoid over-prepping on noise.";
 
   return (
     <section className="screen" aria-label={title}>
@@ -134,18 +141,31 @@ export function OpponentScreen({
       )}
 
       {!loading && !error && tells.length > 0 && (
-        <div className="tell-grid">
-          {tells.map((tell, index) => (
-            <TellCard
-              key={tell.tell_id}
-              tell={tell}
-              rank={index + 1}
-              onInspect={(item) => {
-                onInspectTell(item, selectedMapId, selectedSide);
-              }}
-            />
-          ))}
-        </div>
+        <>
+          <div className="coach-summary" role="status">
+            <div className="coach-summary__counts">
+              <span className="summary-chip summary-chip--held">✓ {heldCount} Held</span>
+              <span className="summary-chip summary-chip--broke">✕ {brokeCount} Broke</span>
+              <span className="summary-chip summary-chip--insuff">
+                ? {insuffCount} Insufficient data
+              </span>
+            </div>
+            <p className="coach-summary__note">{coachTakeaway}</p>
+          </div>
+
+          <div className="tell-grid">
+            {tells.map((tell, index) => (
+              <TellCard
+                key={tell.tell_id}
+                tell={tell}
+                rank={index + 1}
+                onInspect={(item) => {
+                  onInspectTell(item, selectedMapId, selectedSide);
+                }}
+              />
+            ))}
+          </div>
+        </>
       )}
     </section>
   );

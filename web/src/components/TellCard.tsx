@@ -1,4 +1,4 @@
-import type { MetricEstimate, TellCardData } from "../contracts/types";
+import type { MetricEstimate, TellCardData, TellStatus } from "../contracts/types";
 import { StatusBadge } from "./StatusBadge";
 
 interface TellCardProps {
@@ -11,7 +11,7 @@ export function formatPct(value: number | null): string {
   if (value === null) {
     return "n/a";
   }
-  return `${(value * 100).toFixed(1)}%`;
+  return `${(value * 100).toFixed(0)}%`;
 }
 
 export function formatLift(value: number | null): string {
@@ -29,49 +29,102 @@ export function formatWilson(est: MetricEstimate): string {
   return `95% CI: [${(est.ci_low * 100).toFixed(0)}%, ${(est.ci_high * 100).toFixed(0)}%]`;
 }
 
+const STATUS_VERDICT: Record<TellStatus, string> = {
+  held: "Verified in later matches — actionable",
+  broke: "Did not repeat later — ignore for prep",
+  insufficient_data: "Too few rounds to trust yet",
+};
+
+function barWidth(rate: number | null): string {
+  if (rate === null) {
+    return "0%";
+  }
+  const clamped = Math.max(0, Math.min(1, rate));
+  return `${Math.round(clamped * 100)}%`;
+}
+
 export function TellCard({ tell, rank, onInspect }: TellCardProps) {
+  const heldLift = tell.heldout.lift;
+  const liftTone =
+    heldLift === null
+      ? "lift-pill--neutral"
+      : heldLift > 0
+        ? "lift-pill--positive"
+        : "lift-pill--negative";
+
   return (
-    <article className="tell-card">
+    <article className={`tell-card tell-card--${tell.status}`}>
       <div className="tell-card__header">
-        <span className="tell-rank">#{rank}</span>
+        <div className="tell-card__meta">
+          <span className="tell-rank">TELL #{rank}</span>
+          <span className="tell-verdict">{STATUS_VERDICT[tell.status]}</span>
+        </div>
         <StatusBadge status={tell.status} />
       </div>
 
-      <h3 className="tell-card__title">
-        <span className="tell-card__when">When:</span> {tell.condition_label}
-      </h3>
-      <p className="tell-card__behavior">
-        <span className="tell-card__then">They do:</span> {tell.behavior_label}
-      </p>
+      <div className="tell-statement">
+        <h3 className="tell-card__title">
+          <span className="tell-tag">IF</span>
+          <span>{tell.condition_label}</span>
+        </h3>
+        <p className="tell-card__behavior">
+          <span className="tell-tag tell-tag--expect">EXPECT</span>
+          <span>{tell.behavior_label}</span>
+        </p>
+      </div>
 
       {tell.position_semantics === "cast_position" && (
         <p className="cast-warning">Cast position only — landing locations are not in the data.</p>
       )}
 
-      <div className="tell-metrics-grid">
-        <div className="metric-box">
-          <span className="metric-box__label">Discovery (earlier series)</span>
-          <strong className="metric-box__value">
-            {tell.discovery.conditional.k}/{tell.discovery.conditional.n} (
-            {formatPct(tell.discovery.conditional.rate)})
-          </strong>
-          <span className="metric-box__sub">
-            Lift {formatLift(tell.discovery.lift)} · Base {formatPct(tell.discovery.baseline.rate)}
-          </span>
-          <span className="metric-box__ci">{formatWilson(tell.discovery.conditional)}</span>
+      <div className="coach-proof">
+        <div className="coach-proof__top">
+          <span className="coach-proof__heading">Recent Held-Out Matches</span>
+          <span className={`lift-pill ${liftTone}`}>{formatLift(heldLift)} vs usual</span>
         </div>
 
-        <div className="metric-box">
-          <span className="metric-box__label">Held-out (later series)</span>
-          <strong className="metric-box__value">
-            {tell.heldout.conditional.k}/{tell.heldout.conditional.n} (
-            {formatPct(tell.heldout.conditional.rate)})
-          </strong>
-          <span className="metric-box__sub">
-            Lift {formatLift(tell.heldout.lift)} · Base {formatPct(tell.heldout.baseline.rate)}
-          </span>
-          <span className="metric-box__ci">{formatWilson(tell.heldout.conditional)}</span>
+        <div className="rate-bars">
+          <div className="rate-row">
+            <div className="rate-row__labels">
+              <span>When this happens</span>
+              <strong>
+                {formatPct(tell.heldout.conditional.rate)} ({tell.heldout.conditional.k}/
+                {tell.heldout.conditional.n})
+              </strong>
+            </div>
+            <div className="rate-track" aria-hidden="true">
+              <div
+                className="rate-fill rate-fill--cond"
+                style={{ width: barWidth(tell.heldout.conditional.rate) }}
+              />
+            </div>
+          </div>
+
+          <div className="rate-row">
+            <div className="rate-row__labels">
+              <span>Normal baseline</span>
+              <span>
+                {formatPct(tell.heldout.baseline.rate)} ({tell.heldout.baseline.k}/
+                {tell.heldout.baseline.n})
+              </span>
+            </div>
+            <div className="rate-track" aria-hidden="true">
+              <div
+                className="rate-fill rate-fill--base"
+                style={{ width: barWidth(tell.heldout.baseline.rate) }}
+              />
+            </div>
+          </div>
         </div>
+
+        <p className="coach-proof__ci">
+          Held-out {formatWilson(tell.heldout.conditional)} · Earlier discovery:{" "}
+          <strong>
+            {tell.discovery.conditional.k}/{tell.discovery.conditional.n} (
+            {formatPct(tell.discovery.conditional.rate)}, {formatLift(tell.discovery.lift)})
+          </strong>{" "}
+          · {formatWilson(tell.discovery.conditional)}
+        </p>
       </div>
 
       <div className="tell-card__footer">
