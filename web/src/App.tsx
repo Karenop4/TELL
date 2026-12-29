@@ -9,6 +9,7 @@ import type {
 import { fetchManifest, fetchTeamTells } from "./data/loader";
 import { DatasetBanner } from "./components/DatasetBanner";
 import { EvidenceModal } from "./components/EvidenceModal";
+import { GlossaryModal } from "./components/GlossaryModal";
 import { TellLogo } from "./components/TellLogo";
 import { OpponentScreen } from "./screens/OpponentScreen";
 import { MirrorScreen } from "./screens/MirrorScreen";
@@ -41,6 +42,7 @@ export function App() {
   const [teamCache, setTeamCache] = useState<Record<string, TeamTellsPayload>>({});
   const [teamError, setTeamError] = useState<string | null>(null);
   const [inspected, setInspected] = useState<InspectedEvidence | null>(null);
+  const [glossaryOpen, setGlossaryOpen] = useState<boolean>(false);
 
   const handleSwitchDataset = (next: DatasetKind) => {
     setDatasetKind(next);
@@ -288,6 +290,29 @@ export function App() {
           }}
         />
       )}
+
+      {glossaryOpen && (
+        <GlossaryModal
+          onClose={() => {
+            setGlossaryOpen(false);
+          }}
+        />
+      )}
+
+      <button
+        type="button"
+        className="glossary-fab"
+        aria-label="Open coach glossary of terms and symbols"
+        title="Quick glossary: Held, Broke, +pp, CI, map symbols"
+        onClick={() => {
+          setGlossaryOpen(true);
+        }}
+      >
+        <span className="glossary-fab__icon" aria-hidden="true">
+          ?
+        </span>
+        <span>Glossary</span>
+      </button>
     </div>
   );
 }

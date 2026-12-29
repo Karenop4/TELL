@@ -51,7 +51,7 @@ body {
 .app-shell {
   width: 100%;
   min-height: 100vh;
-  padding: 0.9rem 2rem 2.5rem;
+  padding: 0.9rem 2rem 4.75rem;
 }
 
 @media (max-width: 640px) {
@@ -1197,6 +1197,98 @@ body {
 
 .state-message--error {
   color: var(--broke-fg);
+}
+
+/* Floating Quick Glossary Button & Modal */
+.glossary-fab {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.25rem;
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.glossary-fab:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: var(--surface-alt);
+  box-shadow: 0 12px 28px rgba(255, 70, 85, 0.32);
+}
+
+.glossary-fab__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.modal-dialog--glossary {
+  max-width: 1020px;
+}
+
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.95rem;
+  margin-top: 0.95rem;
+}
+
+.glossary-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.glossary-list dt {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.glossary-list dd {
+  margin: 0.2rem 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.glossary-list dd strong {
+  color: var(--text);
+}
+
+@media (max-width: 640px) {
+  .glossary-fab {
+    right: 1rem;
+    bottom: 1rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

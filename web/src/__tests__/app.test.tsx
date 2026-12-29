@@ -157,6 +157,24 @@ describe("TELL Web App — Coach Flows & Security", () => {
     expect(afterWin).toEqual(["prev_round_won"]);
   });
 
+  it("opens and closes the floating Coach Glossary popup with terms and symbols", async () => {
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByText(/Synthetic Demo Dataset/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Open coach glossary/i }));
+    expect(screen.getByRole("dialog", { name: /Quick Coach Glossary/i })).toBeInTheDocument();
+    expect(screen.getByText(/Treat as noise and ignore/i)).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("dialog", { name: /Quick Coach Glossary/i }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
   it("renders HTML/script characters in team names as escaped plain text", async () => {
     vi.restoreAllMocks();
     const xssName = "<script>alert(1)</script>";
