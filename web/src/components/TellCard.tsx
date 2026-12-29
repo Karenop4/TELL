@@ -36,12 +36,11 @@ const STATUS_VERDICT: Record<TellStatus, string> = {
   insufficient_data: "Too few rounds to trust yet",
 };
 
-function barWidth(rate: number | null): string {
+function pctNumber(rate: number | null): number {
   if (rate === null) {
-    return "0%";
+    return 0;
   }
-  const clamped = Math.max(0, Math.min(1, rate));
-  return `${Math.round(clamped * 100)}%`;
+  return Math.round(Math.max(0, Math.min(1, rate)) * 100);
 }
 
 export function TellCard({ tell, rank, onInspect, triggersNow = false }: TellCardProps) {
@@ -96,12 +95,12 @@ export function TellCard({ tell, rank, onInspect, triggersNow = false }: TellCar
                 {tell.heldout.conditional.n})
               </strong>
             </div>
-            <div className="rate-track" aria-hidden="true">
-              <div
-                className="rate-fill rate-fill--cond"
-                style={{ width: barWidth(tell.heldout.conditional.rate) }}
-              />
-            </div>
+            <progress
+              className="rate-progress rate-progress--cond"
+              value={pctNumber(tell.heldout.conditional.rate)}
+              max={100}
+              aria-hidden="true"
+            />
           </div>
 
           <div className="rate-row">
@@ -112,12 +111,12 @@ export function TellCard({ tell, rank, onInspect, triggersNow = false }: TellCar
                 {tell.heldout.baseline.n})
               </span>
             </div>
-            <div className="rate-track" aria-hidden="true">
-              <div
-                className="rate-fill rate-fill--base"
-                style={{ width: barWidth(tell.heldout.baseline.rate) }}
-              />
-            </div>
+            <progress
+              className="rate-progress rate-progress--base"
+              value={pctNumber(tell.heldout.baseline.rate)}
+              max={100}
+              aria-hidden="true"
+            />
           </div>
         </div>
 

@@ -60,6 +60,7 @@ def test_static_site_bundle_serves_cleanly_with_csp_and_no_leaks() -> None:
             assert resp.status == 200
             assert "Content-Security-Policy" in html
             assert "default-src 'none'" in html
+            assert "unsafe-inline" not in html
 
         with urllib.request.urlopen(  # noqa: S310
             f"{base_url}/data/synthetic/manifest.json", timeout=5

@@ -60,6 +60,20 @@ function localAggregateBridgePlugin(): Plugin {
     configurePreviewServer(server) {
       server.middlewares.use(serveLocalAggregate);
     },
+    transformIndexHtml: {
+      order: "pre",
+      handler(html, ctx) {
+        // Only relax CSP during local `vite dev` so Vite's HMR <style> and React Refresh preamble work.
+        // Production builds (`vite build`) keep the strict `style-src 'self'; script-src 'self'` CSP untouched.
+        if (!ctx.server) {
+          return html;
+        }
+        return html.replace(
+          "script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self';",
+          "script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws: wss:;",
+        );
+      },
+    },
   };
 }
 
