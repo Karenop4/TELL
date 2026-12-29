@@ -8,6 +8,7 @@ import type {
 } from "./contracts/types";
 import { fetchManifest, fetchTeamTells } from "./data/loader";
 import { DatasetBanner } from "./components/DatasetBanner";
+import { TellLogo } from "./components/TellLogo";
 import { OpponentScreen } from "./screens/OpponentScreen";
 import { EvidenceScreen } from "./screens/EvidenceScreen";
 import { MirrorScreen } from "./screens/MirrorScreen";
@@ -141,8 +142,11 @@ export function App() {
     <div className="app-shell">
       <header className="top-nav">
         <div className="brand">
-          <h1>TELL</h1>
-          <span className="brand__tag">VALORANT Conditional Habit Backtester</span>
+          <TellLogo size={40} />
+          <div className="brand__text">
+            <h1>TELL</h1>
+            <span className="brand__tag">VALORANT Conditional Habit Backtester</span>
+          </div>
         </div>
 
         <nav className="nav-tabs" aria-label="Primary screens">

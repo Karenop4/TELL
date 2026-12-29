@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="web/public/favicon.svg" width="52" height="52" alt="TELL logo" align="left" />
+</p>
+
 # TELL — VALORANT Conditional Habit Backtester
 
 **TELL** is a **Category 1 (VALORANT / Game Changers)** entry for the **Cloud9 x JetBrains "Sky's The Limit" 2026 Hackathon**, plus an accompanying **Best AI-Powered Workflow Story** case study ([`docs/AI_SHOWCASE.md`](docs/AI_SHOWCASE.md)).
