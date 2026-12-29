@@ -1,0 +1,112 @@
+name: TELL CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python lint, strict types & tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@5a095e7a2014a421c09a804b472e29c3a7495736 # v5.3.1
+        with:
+          enable-cache: true
+
+      - name: Install Python 3.14 and sync pinned dependencies
+        run: uv sync --frozen
+
+      - name: Lint (ruff)
+        run: uv run ruff check pipeline tests scripts
+
+      - name: Strict type check (mypy)
+        run: uv run mypy pipeline tests scripts
+
+      - name: Unit & contract tests (pytest)
+        run: uv run pytest -v
+
+  web:
+    name: Web lint, strict types, tests & build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+        with:
+          version: 11
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@39370e3970a6d050c480ffad7ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install pinned dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Strict TypeScript check
+        run: pnpm run typecheck
+
+      - name: ESLint
+        run: pnpm run lint
+
+      - name: Prettier check
+        run: pnpm run format:check
+
+      - name: Frontend tests (Vitest)
+        run: pnpm run test
+
+      - name: Production static build
+        run: pnpm run build
+
+      - name: Verify no raw GRID data or CSVs in static build
+        run: |
+          if find dist -type f \( -name '*.zst' -o -name '*.jsonl' -o -name '*.parquet' -o -name '*.sqlite' -o -name '*.duckdb' -o -name '*.csv' \) | grep -q .; then
+            echo "ERROR: Prohibited data file found inside web/dist/"
+            exit 1
+          fi
+          if [ -d dist/data/aggregate ]; then
+            echo "ERROR: Local aggregate directory must not be shipped in public web/dist/"
+            exit 1
+          fi
+
+      - name: Dependency audit (high/critical)
+        run: pnpm audit --audit-level=high
+
+  security-and-data-leak:
+    name: Data-leak, secret & unsafe-pattern scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Check git-tracked files for prohibited GRID data & CSVs
+        run: |
+          if git ls-files | grep -Ei '\.(zst|jsonl|parquet|sqlite|duckdb|csv)$|stl-hackathon-2026-grid-starter|^(meta|val|lol|val-ability-supplements|data/aggregate|\.tell_cache|web/public/data/aggregate)/'; then
+            echo "ERROR: Prohibited GRID data or CSV file is tracked in git!"
+            exit 1
+          fi
+
+      - name: Check for banned unsafe code patterns
+        run: |
+          if grep -rnE --exclude-dir=__pycache__ '(dangerouslySetInnerHTML|\beval\s*\(|\bimport\s+pickle\b|\bfrom\s+pickle\b|shell\s*=\s*True)' pipeline/ web/src/; then
+            echo "ERROR: Banned unsafe pattern found in source code!"
+            exit 1
+          fi
+
+      - name: Run Python security & data-leak guard
+        run: python3 scripts/check_data_leak.py
