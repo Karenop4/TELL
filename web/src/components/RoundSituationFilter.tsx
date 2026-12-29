@@ -112,53 +112,56 @@ export function RoundSituationFilter({
   const heldConditions = new Set(
     tells.filter((t) => t.status === "held").map((t) => t.condition_id),
   );
+  // Put conditions with actual Tells on this map/side first so coaches spot active intel immediately
+  const orderedOptions = [...ROUND_SITUATION_OPTIONS].sort((a, b) => {
+    const score = (id: string) => (heldConditions.has(id) ? 0 : presentConditions.has(id) ? 1 : 2);
+    return score(a.id) - score(b.id);
+  });
 
   return (
     <section className="situation-bar" aria-label="Live round situation filter">
-      <div className="situation-bar__header">
-        <div>
-          <span className="situation-bar__kicker">LIVE ROUND CHECK (TIMEOUT / PREP)</span>
-          <p className="situation-bar__hint">
-            Tap what is true right now in the round to surface only the Tells that trigger.
-          </p>
+      <div className="situation-bar__row">
+        <span className="situation-bar__kicker">ROUND STATE:</span>
+        <div className="situation-chips" role="group" aria-label="Round conditions">
+          {orderedOptions.map((opt) => {
+            const isActive = activeConditions.includes(opt.id);
+            const hasHeld = heldConditions.has(opt.id);
+            const hasAny = presentConditions.has(opt.id);
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                className={[
+                  "situation-chip",
+                  isActive ? "situation-chip--active" : "",
+                  hasHeld
+                    ? "situation-chip--has-held"
+                    : hasAny
+                      ? "situation-chip--has-data"
+                      : "situation-chip--muted",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                aria-pressed={isActive}
+                onClick={() => {
+                  onToggle(opt.id);
+                }}
+              >
+                <span>{opt.label}</span>
+                {hasHeld && (
+                  <span className="situation-chip__dot" title="Verified Tell available">
+                    ✓
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
         {activeConditions.length > 0 && (
-          <button type="button" className="btn-secondary" onClick={onClear}>
-            Reset situation ({activeConditions.length})
+          <button type="button" className="btn-secondary btn-compact" onClick={onClear}>
+            Reset ({activeConditions.length})
           </button>
         )}
-      </div>
-
-      <div className="situation-chips" role="group" aria-label="Round conditions">
-        {ROUND_SITUATION_OPTIONS.map((opt) => {
-          const isActive = activeConditions.includes(opt.id);
-          const hasHeld = heldConditions.has(opt.id);
-          const hasAny = presentConditions.has(opt.id);
-          return (
-            <button
-              key={opt.id}
-              type="button"
-              className={[
-                "situation-chip",
-                isActive ? "situation-chip--active" : "",
-                hasHeld ? "situation-chip--has-held" : hasAny ? "situation-chip--has-data" : "",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              aria-pressed={isActive}
-              onClick={() => {
-                onToggle(opt.id);
-              }}
-            >
-              <span>{opt.label}</span>
-              {hasHeld && (
-                <span className="situation-chip__dot" title="Verified Tell available">
-                  ✓
-                </span>
-              )}
-            </button>
-          );
-        })}
       </div>
     </section>
   );

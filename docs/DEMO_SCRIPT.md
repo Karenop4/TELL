@@ -12,8 +12,8 @@
 - Point out a **Broke** card (`✕ Broke`): *"It looked strong in earlier matches, then broke later—TELL flags it instead of letting a coach game-plan around noise."*
 - Switch to **Defense** to showcase an **Operator Tendency** card (`When holding an Operator → Operator player anchors East half`) alongside an **Insufficient data** (`? Insufficient data`) card when sample size is too small.
 
-## 1:05 – 1:50 | Screen 2: Evidence & Coordinate Map
-- Click **Inspect Evidence & Map →** on an **Early Utility** Tell card.
+## 1:05 – 1:50 | Evidence Popup & Coordinate Map
+- Click **Inspect Evidence & Map →** on an **Early Utility** Tell card — the Evidence view opens instantly as a modal popup (press `Esc` or Close to return without losing your team/map/filter state).
 - Show the original coordinate-derived SVG map (zero Riot artwork, map-specific lane geometry, active-zone point counts, circles `●` for discovery vs. diamonds `◆` for held-out so color is never the sole indicator).
 - Highlight the explicit data-integrity disclaimer: **"Ability positions show where the player cast the ability, never where it landed."**
 - Point to the **Audit Trail**: separate **Discovery series IDs** and **Held-out series IDs** proving chronological series-date splitting with zero round leakage.

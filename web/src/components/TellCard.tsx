@@ -1,4 +1,4 @@
-import type { MetricEstimate, TellCardData, TellStatus } from "../contracts/types";
+import type { MetricEstimate, TellCardData } from "../contracts/types";
 import { StatusBadge } from "./StatusBadge";
 
 interface TellCardProps {
@@ -6,6 +6,7 @@ interface TellCardProps {
   readonly rank: number;
   readonly onInspect: (tell: TellCardData) => void;
   readonly triggersNow?: boolean;
+  readonly compact?: boolean;
 }
 
 export function formatPct(value: number | null): string {
@@ -30,12 +31,6 @@ export function formatWilson(est: MetricEstimate): string {
   return `95% CI: [${(est.ci_low * 100).toFixed(0)}%, ${(est.ci_high * 100).toFixed(0)}%]`;
 }
 
-const STATUS_VERDICT: Record<TellStatus, string> = {
-  held: "Verified in later matches — actionable",
-  broke: "Did not repeat later — ignore for prep",
-  insufficient_data: "Too few rounds to trust yet",
-};
-
 function pctNumber(rate: number | null): number {
   if (rate === null) {
     return 0;
@@ -43,7 +38,26 @@ function pctNumber(rate: number | null): number {
   return Math.round(Math.max(0, Math.min(1, rate)) * 100);
 }
 
-export function TellCard({ tell, rank, onInspect, triggersNow = false }: TellCardProps) {
+function categoryBadge(tell: TellCardData): string {
+  if (tell.behavior_id.startsWith("operator_") || tell.condition_id.startsWith("operator_")) {
+    return "OPERATOR";
+  }
+  if (tell.position_semantics === "cast_position") {
+    return "EARLY UTILITY";
+  }
+  if (tell.behavior_id.startsWith("defender_")) {
+    return "DEFENSE 15S";
+  }
+  return "SITE HIT";
+}
+
+export function TellCard({
+  tell,
+  rank,
+  onInspect,
+  triggersNow = false,
+  compact = false,
+}: TellCardProps) {
   const heldLift = tell.heldout.lift;
   const liftTone =
     heldLift === null
@@ -51,29 +65,71 @@ export function TellCard({ tell, rank, onInspect, triggersNow = false }: TellCar
       : heldLift > 0
         ? "lift-pill--positive"
         : "lift-pill--negative";
+  const category = categoryBadge(tell);
+
+  if (compact) {
+    return (
+      <article className={`tell-row tell-row--${tell.status}`}>
+        <div className="tell-row__main">
+          <div className="tell-row__badges">
+            <span className="tell-rank">#{rank}</span>
+            <span className="category-tag">{category}</span>
+            <StatusBadge status={tell.status} />
+            {triggersNow && <span className="trigger-pill">● Triggers now</span>}
+          </div>
+          <p className="tell-row__text">
+            <strong>IF</strong> {tell.condition_label} → <strong>EXPECT</strong>{" "}
+            {tell.behavior_label}
+          </p>
+          <p className="tell-row__stats">
+            Held-out:{" "}
+            <strong>
+              {tell.heldout.conditional.k}/{tell.heldout.conditional.n} (
+              {formatPct(tell.heldout.conditional.rate)}, {formatLift(tell.heldout.lift)})
+            </strong>{" "}
+            · {formatWilson(tell.heldout.conditional)} · Discovery: {tell.discovery.conditional.k}/
+            {tell.discovery.conditional.n} ({formatPct(tell.discovery.conditional.rate)},{" "}
+            {formatLift(tell.discovery.lift)})
+          </p>
+          {tell.position_semantics === "cast_position" && (
+            <p className="cast-warning cast-warning--inline">
+              Cast position only — landing locations are not in the data.
+            </p>
+          )}
+        </div>
+        <button
+          type="button"
+          className="btn-secondary tell-row__cta"
+          onClick={() => {
+            onInspect(tell);
+          }}
+        >
+          Inspect Evidence →
+        </button>
+      </article>
+    );
+  }
 
   return (
     <article className={`tell-card tell-card--${tell.status}`}>
       <div className="tell-card__header">
-        <div className="tell-card__meta">
-          <div className="tell-card__rank-row">
-            <span className="tell-rank">TELL #{rank}</span>
-            {triggersNow && <span className="trigger-pill">● Triggers now</span>}
-          </div>
-          <span className="tell-verdict">{STATUS_VERDICT[tell.status]}</span>
+        <div className="tell-card__rank-row">
+          <span className="tell-rank">#{rank}</span>
+          <span className="category-tag">{category}</span>
+          {triggersNow && <span className="trigger-pill">● Triggers now</span>}
         </div>
         <StatusBadge status={tell.status} />
       </div>
 
       <div className="tell-statement">
-        <h3 className="tell-card__title">
+        <p className="tell-card__title">
           <span className="tell-tag">IF</span>
           <span>{tell.condition_label}</span>
-        </h3>
-        <p className="tell-card__behavior">
-          <span className="tell-tag tell-tag--expect">EXPECT</span>
-          <span>{tell.behavior_label}</span>
         </p>
+        <h3 className="tell-card__behavior">
+          <span className="tell-tag tell-tag--expect">CALL</span>
+          <span>{tell.behavior_label}</span>
+        </h3>
       </div>
 
       {tell.position_semantics === "cast_position" && (
@@ -81,19 +137,21 @@ export function TellCard({ tell, rank, onInspect, triggersNow = false }: TellCar
       )}
 
       <div className="coach-proof">
-        <div className="coach-proof__top">
-          <span className="coach-proof__heading">Recent Held-Out Matches</span>
+        <div className="coach-proof__hero">
+          <div className="hero-stat">
+            <strong className="hero-stat__pct">{formatPct(tell.heldout.conditional.rate)}</strong>
+            <span className="hero-stat__ratio">
+              ({tell.heldout.conditional.k}/{tell.heldout.conditional.n} recent rounds)
+            </span>
+          </div>
           <span className={`lift-pill ${liftTone}`}>{formatLift(heldLift)} vs usual</span>
         </div>
 
         <div className="rate-bars">
           <div className="rate-row">
             <div className="rate-row__labels">
-              <span>When this happens</span>
-              <strong>
-                {formatPct(tell.heldout.conditional.rate)} ({tell.heldout.conditional.k}/
-                {tell.heldout.conditional.n})
-              </strong>
+              <span>Under condition</span>
+              <strong>{formatPct(tell.heldout.conditional.rate)}</strong>
             </div>
             <progress
               className="rate-progress rate-progress--cond"
@@ -105,11 +163,10 @@ export function TellCard({ tell, rank, onInspect, triggersNow = false }: TellCar
 
           <div className="rate-row">
             <div className="rate-row__labels">
-              <span>Normal baseline</span>
               <span>
-                {formatPct(tell.heldout.baseline.rate)} ({tell.heldout.baseline.k}/
-                {tell.heldout.baseline.n})
+                Normal baseline ({tell.heldout.baseline.k}/{tell.heldout.baseline.n})
               </span>
+              <span>{formatPct(tell.heldout.baseline.rate)}</span>
             </div>
             <progress
               className="rate-progress rate-progress--base"
@@ -121,12 +178,11 @@ export function TellCard({ tell, rank, onInspect, triggersNow = false }: TellCar
         </div>
 
         <p className="coach-proof__ci">
-          Held-out {formatWilson(tell.heldout.conditional)} · Earlier discovery:{" "}
+          {formatWilson(tell.heldout.conditional)} · Discovery:{" "}
           <strong>
             {tell.discovery.conditional.k}/{tell.discovery.conditional.n} (
             {formatPct(tell.discovery.conditional.rate)}, {formatLift(tell.discovery.lift)})
-          </strong>{" "}
-          · {formatWilson(tell.discovery.conditional)}
+          </strong>
         </p>
       </div>
 

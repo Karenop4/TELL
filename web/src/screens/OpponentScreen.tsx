@@ -44,7 +44,7 @@ export function OpponentScreen({
   onSelectSide,
   onInspectTell,
   title = "Opponent Scouting",
-  subtitle = "Pick a team, map, and side to see at most 5 ranked conditional habits.",
+  subtitle = "Verified habits on top; noise and low-sample patterns collapsed below.",
 }: OpponentScreenProps) {
   const [activeConditions, setActiveConditions] = useState<readonly string[]>([]);
 
@@ -59,87 +59,83 @@ export function OpponentScreen({
   const isFiltering = activeConditions.length > 0;
   const visibleTells = filterTellsBySituation(allTells, activeConditions);
 
-  const heldCount = visibleTells.filter((t) => t.status === "held").length;
+  const rankedVisible = visibleTells.map((tell, index) => ({ tell, rank: index + 1 }));
+  const heldItems = rankedVisible.filter((item) => item.tell.status === "held");
+  const filteredOutItems = rankedVisible.filter((item) => item.tell.status !== "held");
+
+  const heldCount = heldItems.length;
   const brokeCount = visibleTells.filter((t) => t.status === "broke").length;
   const insuffCount = visibleTells.filter((t) => t.status === "insufficient_data").length;
 
-  const coachTakeaway = isFiltering
-    ? heldCount > 0
-      ? `LIVE CALL: ${heldCount} verified ${heldCount === 1 ? "Tell triggers" : "Tells trigger"} under this round situation.`
-      : visibleTells.length > 0
-        ? "CAUTION: Matching patterns did not hold out-of-sample — do not gamble on them."
-        : "No Tell triggers for this round state — play default."
-    : heldCount > 0
-      ? `Start with the ${heldCount} green Verified ${heldCount === 1 ? "Tell" : "Tells"} — ${heldCount === 1 ? "it" : "they"} repeated in later matches.`
-      : "No habits held up on later matches here yet — avoid over-prepping on noise.";
-
   return (
     <section className="screen" aria-label={title}>
-      <header className="screen-header">
-        <h2>{title}</h2>
-        <p className="screen-subtitle">{subtitle}</p>
-      </header>
-
       <div className="controls-bar" role="region" aria-label="Filters">
-        <label className="control-group">
-          <span>Team</span>
-          <select
-            value={selectedTeamId}
-            onChange={(e) => {
-              setActiveConditions([]);
-              onSelectTeam(e.target.value);
-            }}
-          >
-            {teams.map((t) => (
-              <option key={t.team_id} value={t.team_id}>
-                {t.display_name} ({t.series_count} series)
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="controls-bar__title">
+          <h2>{title}</h2>
+          <span className="controls-bar__sub">{subtitle}</span>
+        </div>
 
-        <label className="control-group">
-          <span>Map</span>
-          <select
-            value={selectedMapId}
-            onChange={(e) => {
-              setActiveConditions([]);
-              onSelectMap(e.target.value);
-            }}
-          >
-            {availableMaps.map((m) => (
-              <option key={m.map_id} value={m.map_id}>
-                {m.display_name}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <div className="control-group">
-          <span>Side</span>
-          <div className="side-toggle" role="group" aria-label="Side selector">
-            <button
-              type="button"
-              className={`btn-toggle ${selectedSide === "attack" ? "btn-toggle--active" : ""}`}
-              aria-pressed={selectedSide === "attack"}
-              onClick={() => {
+        <div className="controls-bar__inputs">
+          <label className="control-group">
+            <span>Team</span>
+            <select
+              value={selectedTeamId}
+              onChange={(e) => {
                 setActiveConditions([]);
-                onSelectSide("attack");
+                onSelectTeam(e.target.value);
               }}
             >
-              Attack
-            </button>
-            <button
-              type="button"
-              className={`btn-toggle ${selectedSide === "defense" ? "btn-toggle--active" : ""}`}
-              aria-pressed={selectedSide === "defense"}
-              onClick={() => {
+              {teams.map((t) => (
+                <option key={t.team_id} value={t.team_id}>
+                  {t.display_name} ({t.series_count} series)
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="control-group">
+            <span>Map</span>
+            <select
+              value={selectedMapId}
+              onChange={(e) => {
                 setActiveConditions([]);
-                onSelectSide("defense");
+                onSelectMap(e.target.value);
               }}
             >
-              Defense
-            </button>
+              {availableMaps.map((m) => (
+                <option key={m.map_id} value={m.map_id}>
+                  {m.display_name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div className="control-group">
+            <span>Side</span>
+            <div className="side-toggle" role="group" aria-label="Side selector">
+              <button
+                type="button"
+                className={`btn-toggle ${selectedSide === "attack" ? "btn-toggle--active" : ""}`}
+                aria-pressed={selectedSide === "attack"}
+                onClick={() => {
+                  setActiveConditions([]);
+                  onSelectSide("attack");
+                }}
+              >
+                Attack
+              </button>
+              <button
+                type="button"
+                className={`btn-toggle ${selectedSide === "defense" ? "btn-toggle--active" : ""}`}
+                aria-pressed={selectedSide === "defense"}
+                onClick={() => {
+                  setActiveConditions([]);
+                  onSelectSide("defense");
+                }}
+              >
+                Defense
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -174,52 +170,88 @@ export function OpponentScreen({
         </div>
       )}
 
-      {!loading && !error && allTells.length > 0 && (
-        <>
-          <div
-            className={`coach-summary ${isFiltering && heldCount > 0 ? "coach-summary--live" : ""}`}
-            role="status"
+      {!loading && !error && allTells.length > 0 && visibleTells.length === 0 && (
+        <div className="empty-state">
+          <h3>No Tell triggered for this round situation</h3>
+          <p>
+            None of the top ranked habits on <strong>{selectedMapId}</strong> ({selectedSide}) match
+            the selected round conditions. Play default or reset the situation filter.
+          </p>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => {
+              setActiveConditions([]);
+            }}
           >
-            <div className="coach-summary__counts">
-              <span className="summary-chip summary-chip--held">✓ {heldCount} Held</span>
-              <span className="summary-chip summary-chip--broke">✕ {brokeCount} Broke</span>
-              <span className="summary-chip summary-chip--insuff">
-                ? {insuffCount} Insufficient data
-              </span>
-            </div>
-            <p className="coach-summary__note">{coachTakeaway}</p>
-          </div>
+            Show all {allTells.length} Tells
+          </button>
+        </div>
+      )}
 
-          {visibleTells.length === 0 ? (
-            <div className="empty-state">
-              <h3>No Tell triggered for this round situation</h3>
-              <p>
-                None of the top ranked habits on <strong>{selectedMapId}</strong> ({selectedSide})
-                match the selected round conditions. Play default or reset the situation filter.
-              </p>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => {
-                  setActiveConditions([]);
-                }}
-              >
-                Show all {allTells.length} Tells
-              </button>
+      {!loading && !error && visibleTells.length > 0 && (
+        <>
+          {isFiltering && (
+            <div
+              className={`live-callout ${heldCount > 0 ? "live-callout--held" : "live-callout--warn"}`}
+              role="status"
+            >
+              {heldCount > 0
+                ? `LIVE CALL: ${heldCount} verified ${heldCount === 1 ? "Tell triggers" : "Tells trigger"} right now.`
+                : "CAUTION: Matching patterns did not hold out-of-sample — do not gamble on them."}
             </div>
-          ) : (
-            <div className="tell-grid">
-              {visibleTells.map((tell, index) => (
-                <TellCard
-                  key={tell.tell_id}
-                  tell={tell}
-                  rank={index + 1}
-                  triggersNow={isFiltering}
-                  onInspect={(item) => {
-                    onInspectTell(item, selectedMapId, selectedSide);
-                  }}
-                />
-              ))}
+          )}
+
+          {heldItems.length > 0 && (
+            <div className="tier-block">
+              <div className="tier-header">
+                <h3 className="tier-heading tier-heading--held">
+                  ✓ Actionable Calls ({heldCount} Verified)
+                </h3>
+                <span className="tier-meta">
+                  Held on later matches · Click any card for map &amp; proof
+                </span>
+              </div>
+              <div className="tell-grid">
+                {heldItems.map(({ tell, rank }) => (
+                  <TellCard
+                    key={tell.tell_id}
+                    tell={tell}
+                    rank={rank}
+                    triggersNow={isFiltering}
+                    onInspect={(item) => {
+                      onInspectTell(item, selectedMapId, selectedSide);
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {filteredOutItems.length > 0 && (
+            <div className="tier-block tier-block--filtered">
+              <div className="tier-header">
+                <h3 className="tier-heading">
+                  Filtered Out ({brokeCount} Broke · {insuffCount} Insufficient data)
+                </h3>
+                <span className="tier-meta">
+                  Shown compactly so you avoid over-prepping on noise
+                </span>
+              </div>
+              <div className="tell-rows">
+                {filteredOutItems.map(({ tell, rank }) => (
+                  <TellCard
+                    key={tell.tell_id}
+                    tell={tell}
+                    rank={rank}
+                    compact
+                    triggersNow={isFiltering}
+                    onInspect={(item) => {
+                      onInspectTell(item, selectedMapId, selectedSide);
+                    }}
+                  />
+                ))}
+              </div>
             </div>
           )}
         </>

@@ -10,6 +10,7 @@ interface EvidenceScreenProps {
   readonly tell: TellCardData | null;
   readonly hypothesesTested: number;
   readonly onBack: () => void;
+  readonly isModal?: boolean;
 }
 
 export function EvidenceScreen({
@@ -19,6 +20,7 @@ export function EvidenceScreen({
   tell,
   hypothesesTested,
   onBack,
+  isModal = false,
 }: EvidenceScreenProps) {
   if (!tell) {
     return (
@@ -35,12 +37,12 @@ export function EvidenceScreen({
   }
 
   return (
-    <section className="screen" aria-label="Evidence">
+    <section className={isModal ? "evidence-modal-body" : "screen"} aria-label="Evidence">
       <div className="evidence-topbar">
-        <button type="button" className="btn-secondary" onClick={onBack}>
-          ← Back to Cards
-        </button>
         <StatusBadge status={tell.status} />
+        <button type="button" className="btn-secondary" onClick={onBack}>
+          {isModal ? "✕ Close (Esc)" : "← Back to Cards"}
+        </button>
       </div>
 
       <header className="screen-header">

@@ -65,7 +65,7 @@ describe("TELL Web App — Coach Flows & Security", () => {
     expect(cards.length).toBeGreaterThan(0);
     expect(cards.length).toBeLessThanOrEqual(5);
 
-    // Open Evidence for the first Tell card
+    // Open Evidence modal popup for the first Tell card without leaving Opponent
     const inspectButtons = screen.getAllByRole("button", { name: /Inspect Evidence/i });
     const firstBtn = inspectButtons[0];
     expect(firstBtn).toBeDefined();
@@ -74,10 +74,18 @@ describe("TELL Web App — Coach Flows & Security", () => {
     }
 
     await waitFor(() => {
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
       expect(screen.getByRole("img", { name: /coordinate plot/i })).toBeInTheDocument();
     });
     expect(screen.getByText(/SYN-1001/)).toBeInTheDocument();
     expect(screen.getByText(/SYN-1005/)).toBeInTheDocument();
+
+    // Pressing Escape closes the modal while keeping Opponent cards mounted
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(screen.getByText(/Actionable Calls/i)).toBeInTheDocument();
   });
 
   it("navigates to Mirror (Cloud9 & Cloud9 GC) and Method with explicit cast-position disclaimer", async () => {

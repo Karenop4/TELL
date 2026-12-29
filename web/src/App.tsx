@@ -8,13 +8,13 @@ import type {
 } from "./contracts/types";
 import { fetchManifest, fetchTeamTells } from "./data/loader";
 import { DatasetBanner } from "./components/DatasetBanner";
+import { EvidenceModal } from "./components/EvidenceModal";
 import { TellLogo } from "./components/TellLogo";
 import { OpponentScreen } from "./screens/OpponentScreen";
-import { EvidenceScreen } from "./screens/EvidenceScreen";
 import { MirrorScreen } from "./screens/MirrorScreen";
 import { MethodScreen } from "./screens/MethodScreen";
 
-type ActiveTab = "opponent" | "evidence" | "mirror" | "method";
+type ActiveTab = "opponent" | "mirror" | "method";
 
 interface InspectedEvidence {
   readonly teamName: string;
@@ -22,7 +22,6 @@ interface InspectedEvidence {
   readonly side: Side;
   readonly tell: TellCardData;
   readonly hypothesesTested: number;
-  readonly returnTab: "opponent" | "mirror";
 }
 
 export function App() {
@@ -142,10 +141,10 @@ export function App() {
     <div className="app-shell">
       <header className="top-nav">
         <div className="brand">
-          <TellLogo size={40} />
+          <TellLogo size={36} />
           <div className="brand__text">
             <h1>TELL</h1>
-            <span className="brand__tag">VALORANT Conditional Habit Backtester</span>
+            <span className="brand__tag">VALORANT Coach Scouting Desk</span>
           </div>
         </div>
 
@@ -153,7 +152,6 @@ export function App() {
           {(
             [
               ["opponent", "Opponent"],
-              ["evidence", "Evidence"],
               ["mirror", "Mirror"],
               ["method", "Method"],
             ] as const
@@ -165,6 +163,7 @@ export function App() {
               aria-current={activeTab === id ? "page" : undefined}
               onClick={() => {
                 setActiveTab(id);
+                setInspected(null);
               }}
             >
               {label}
@@ -232,9 +231,7 @@ export function App() {
                 tell,
                 hypothesesTested:
                   currentTeamPayload?.hypotheses_tested ?? manifest.hypotheses_tested,
-                returnTab: "opponent",
               });
-              setActiveTab("evidence");
             }}
           />
         )}
@@ -266,22 +263,7 @@ export function App() {
                 tell,
                 hypothesesTested:
                   currentTeamPayload?.hypotheses_tested ?? manifest.hypotheses_tested,
-                returnTab: "mirror",
               });
-              setActiveTab("evidence");
-            }}
-          />
-        )}
-
-        {manifest && activeTab === "evidence" && (
-          <EvidenceScreen
-            teamName={inspected?.teamName ?? ""}
-            mapMeta={manifest.maps.find((m) => m.map_id === inspected?.mapId)}
-            side={inspected?.side ?? "attack"}
-            tell={inspected?.tell ?? null}
-            hypothesesTested={inspected?.hypothesesTested ?? manifest.hypotheses_tested}
-            onBack={() => {
-              setActiveTab(inspected?.returnTab ?? "opponent");
             }}
           />
         )}
@@ -293,6 +275,19 @@ export function App() {
           />
         )}
       </main>
+
+      {manifest && inspected && (
+        <EvidenceModal
+          teamName={inspected.teamName}
+          mapMeta={manifest.maps.find((m) => m.map_id === inspected.mapId)}
+          side={inspected.side}
+          tell={inspected.tell}
+          hypothesesTested={inspected.hypothesesTested}
+          onClose={() => {
+            setInspected(null);
+          }}
+        />
+      )}
     </div>
   );
 }
