@@ -33,7 +33,8 @@ export function DatasetBanner({
           </span>
         </div>
       </div>
-      <div className="dataset-switcher" role="group" aria-label="Dataset selector">
+      <fieldset className="dataset-switcher">
+        <legend className="sr-only">Dataset selector</legend>
         <button
           type="button"
           className={`btn-toggle ${isSynthetic ? "btn-toggle--active" : ""}`}
@@ -54,7 +55,7 @@ export function DatasetBanner({
         >
           Aggregate
         </button>
-      </div>
+      </fieldset>
     </section>
   );
 }

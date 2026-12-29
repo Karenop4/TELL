@@ -30,6 +30,14 @@ interface OpponentScreenProps {
   readonly subtitle?: string;
 }
 
+function liveCalloutMessage(heldCount: number): string {
+  if (heldCount <= 0) {
+    return "CAUTION: Matching patterns did not hold out-of-sample — do not gamble on them.";
+  }
+  const noun = heldCount === 1 ? "Tell triggers" : "Tells trigger";
+  return `LIVE CALL: ${heldCount} verified ${noun} right now.`;
+}
+
 export function OpponentScreen({
   teams,
   maps,
@@ -69,7 +77,7 @@ export function OpponentScreen({
 
   return (
     <section className="screen" aria-label={title}>
-      <div className="controls-bar" role="region" aria-label="Filters">
+      <section className="controls-bar" aria-label="Filters">
         <div className="controls-bar__title">
           <h2>{title}</h2>
           <span className="controls-bar__sub">{subtitle}</span>
@@ -112,7 +120,8 @@ export function OpponentScreen({
 
           <div className="control-group">
             <span>Side</span>
-            <div className="side-toggle" role="group" aria-label="Side selector">
+            <fieldset className="side-toggle">
+              <legend className="sr-only">Side selector</legend>
               <button
                 type="button"
                 className={`btn-toggle ${selectedSide === "attack" ? "btn-toggle--active" : ""}`}
@@ -135,10 +144,10 @@ export function OpponentScreen({
               >
                 Defense
               </button>
-            </div>
+            </fieldset>
           </div>
         </div>
-      </div>
+      </section>
 
       {!loading && !error && allTells.length > 0 && (
         <RoundSituationFilter
@@ -192,14 +201,11 @@ export function OpponentScreen({
       {!loading && !error && visibleTells.length > 0 && (
         <>
           {isFiltering && (
-            <div
+            <output
               className={`live-callout ${heldCount > 0 ? "live-callout--held" : "live-callout--warn"}`}
-              role="status"
             >
-              {heldCount > 0
-                ? `LIVE CALL: ${heldCount} verified ${heldCount === 1 ? "Tell triggers" : "Tells trigger"} right now.`
-                : "CAUTION: Matching patterns did not hold out-of-sample — do not gamble on them."}
-            </div>
+              {liveCalloutMessage(heldCount)}
+            </output>
           )}
 
           {heldItems.length > 0 && (

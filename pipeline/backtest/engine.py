@@ -31,6 +31,45 @@ def _display_map_name(map_id: str) -> str:
     return map_id.replace("_", " ").title() if map_id else "Unknown"
 
 
+def _accumulate_split(
+    rows: list[FeatureRow],
+    cond_id: str,
+    beh_id: str,
+    split_name: str,
+    max_points: int,
+) -> tuple[int, int, int, int, list[dict[str, Any]]]:
+    bk = bn = ck = cn = 0
+    points: list[dict[str, Any]] = []
+    for r in rows:
+        obs = r.behaviors.get(beh_id)
+        if obs is None:
+            continue
+        bn += 1
+        if obs.occurred:
+            bk += 1
+        if r.conditions.get(cond_id) is True:
+            cn += 1
+            if obs.occurred:
+                ck += 1
+                if (
+                    len(points) < max_points
+                    and obs.norm_x is not None
+                    and obs.norm_y is not None
+                    and obs.zone_id is not None
+                    and obs.point_kind is not None
+                ):
+                    points.append(
+                        {
+                            "x": obs.norm_x,
+                            "y": obs.norm_y,
+                            "split": split_name,
+                            "zone_id": obs.zone_id,
+                            "kind": obs.point_kind,
+                        }
+                    )
+    return (bk, bn, ck, cn, points)
+
+
 def _tell_sort_key(tell: dict[str, Any]) -> tuple[int, float, float, str]:
     status_rank = _STATUS_RANK.get(tell["status"], 3)
     held_lift = tell["heldout"]["lift"]
@@ -98,65 +137,13 @@ def run_chronological_backtest(
                 total_hypotheses_tested += 1
                 hypotheses_by_team[team_id] += 1
 
-                dbk = dbn = dck = dcn = 0
-                hbk = hbn = hck = hcn = 0
-                points: list[dict[str, Any]] = []
-
-                for r in disc_rows:
-                    obs = r.behaviors.get(beh.id)
-                    if obs is None:
-                        continue
-                    dbn += 1
-                    if obs.occurred:
-                        dbk += 1
-                    if r.conditions.get(cond.id) is True:
-                        dcn += 1
-                        if obs.occurred:
-                            dck += 1
-                            if (
-                                len(points) < _MAX_EVIDENCE_POINTS // 2
-                                and obs.norm_x is not None
-                                and obs.norm_y is not None
-                                and obs.zone_id is not None
-                                and obs.point_kind is not None
-                            ):
-                                points.append(
-                                    {
-                                        "x": obs.norm_x,
-                                        "y": obs.norm_y,
-                                        "split": "discovery",
-                                        "zone_id": obs.zone_id,
-                                        "kind": obs.point_kind,
-                                    }
-                                )
-
-                for r in held_rows:
-                    obs = r.behaviors.get(beh.id)
-                    if obs is None:
-                        continue
-                    hbn += 1
-                    if obs.occurred:
-                        hbk += 1
-                    if r.conditions.get(cond.id) is True:
-                        hcn += 1
-                        if obs.occurred:
-                            hck += 1
-                            if (
-                                len(points) < _MAX_EVIDENCE_POINTS
-                                and obs.norm_x is not None
-                                and obs.norm_y is not None
-                                and obs.zone_id is not None
-                                and obs.point_kind is not None
-                            ):
-                                points.append(
-                                    {
-                                        "x": obs.norm_x,
-                                        "y": obs.norm_y,
-                                        "split": "heldout",
-                                        "zone_id": obs.zone_id,
-                                        "kind": obs.point_kind,
-                                    }
-                                )
+                dbk, dbn, dck, dcn, disc_pts = _accumulate_split(
+                    disc_rows, cond.id, beh.id, "discovery", _MAX_EVIDENCE_POINTS // 2
+                )
+                hbk, hbn, hck, hcn, held_pts = _accumulate_split(
+                    held_rows, cond.id, beh.id, "heldout", _MAX_EVIDENCE_POINTS - len(disc_pts)
+                )
+                points = [*disc_pts, *held_pts]
 
                 d_base = wilson_95_interval(dbk, dbn)
                 d_cond = wilson_95_interval(dck, dcn)

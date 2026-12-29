@@ -1,4 +1,4 @@
-import type { MapMeta, Side, TellCardData } from "../contracts/types";
+import type { MapMeta, Side, SplitMetrics, TellCardData } from "../contracts/types";
 import { StatusBadge } from "../components/StatusBadge";
 import { SvgMapView } from "../components/SvgMapView";
 import { formatLift, formatPct, formatWilson } from "../components/TellCard";
@@ -11,6 +11,49 @@ interface EvidenceScreenProps {
   readonly hypothesesTested: number;
   readonly onBack: () => void;
   readonly isModal?: boolean;
+}
+
+interface SplitDetailCardProps {
+  readonly title: string;
+  readonly liftLabel: string;
+  readonly metrics: SplitMetrics;
+  readonly highlight?: boolean;
+}
+
+function SplitDetailCard({ title, liftLabel, metrics, highlight = false }: SplitDetailCardProps) {
+  return (
+    <div className={highlight ? "detail-card detail-card--heldout" : "detail-card"}>
+      <h3>{title}</h3>
+      <dl className="stat-list">
+        <div>
+          <dt>Conditional rate</dt>
+          <dd>
+            <strong>
+              {metrics.conditional.k}/{metrics.conditional.n} ({formatPct(metrics.conditional.rate)}
+              )
+            </strong>
+          </dd>
+        </div>
+        <div>
+          <dt>Wilson 95% CI</dt>
+          <dd>{formatWilson(metrics.conditional)}</dd>
+        </div>
+        <div>
+          <dt>Normal baseline</dt>
+          <dd>
+            {metrics.baseline.k}/{metrics.baseline.n} ({formatPct(metrics.baseline.rate)}) ·{" "}
+            {formatWilson(metrics.baseline)}
+          </dd>
+        </div>
+        <div>
+          <dt>{liftLabel}</dt>
+          <dd>
+            <strong>{formatLift(metrics.lift)}</strong>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
 }
 
 export function EvidenceScreen({
@@ -73,70 +116,17 @@ export function EvidenceScreen({
 
         <div className="evidence-details">
           <div className="evidence-splits-grid">
-            <div className="detail-card">
-              <h3>Earlier Discovery</h3>
-              <dl className="stat-list">
-                <div>
-                  <dt>Conditional rate</dt>
-                  <dd>
-                    <strong>
-                      {tell.discovery.conditional.k}/{tell.discovery.conditional.n} (
-                      {formatPct(tell.discovery.conditional.rate)})
-                    </strong>
-                  </dd>
-                </div>
-                <div>
-                  <dt>Wilson 95% CI</dt>
-                  <dd>{formatWilson(tell.discovery.conditional)}</dd>
-                </div>
-                <div>
-                  <dt>Normal baseline</dt>
-                  <dd>
-                    {tell.discovery.baseline.k}/{tell.discovery.baseline.n} (
-                    {formatPct(tell.discovery.baseline.rate)}) ·{" "}
-                    {formatWilson(tell.discovery.baseline)}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Discovery lift</dt>
-                  <dd>
-                    <strong>{formatLift(tell.discovery.lift)}</strong>
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            <div className="detail-card detail-card--heldout">
-              <h3>Later Held-Out</h3>
-              <dl className="stat-list">
-                <div>
-                  <dt>Conditional rate</dt>
-                  <dd>
-                    <strong>
-                      {tell.heldout.conditional.k}/{tell.heldout.conditional.n} (
-                      {formatPct(tell.heldout.conditional.rate)})
-                    </strong>
-                  </dd>
-                </div>
-                <div>
-                  <dt>Wilson 95% CI</dt>
-                  <dd>{formatWilson(tell.heldout.conditional)}</dd>
-                </div>
-                <div>
-                  <dt>Normal baseline</dt>
-                  <dd>
-                    {tell.heldout.baseline.k}/{tell.heldout.baseline.n} (
-                    {formatPct(tell.heldout.baseline.rate)}) · {formatWilson(tell.heldout.baseline)}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Held-out lift</dt>
-                  <dd>
-                    <strong>{formatLift(tell.heldout.lift)}</strong>
-                  </dd>
-                </div>
-              </dl>
-            </div>
+            <SplitDetailCard
+              title="Earlier Discovery"
+              liftLabel="Discovery lift"
+              metrics={tell.discovery}
+            />
+            <SplitDetailCard
+              title="Later Held-Out"
+              liftLabel="Held-out lift"
+              metrics={tell.heldout}
+              highlight
+            />
           </div>
 
           <div className="detail-card">

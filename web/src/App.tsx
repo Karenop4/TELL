@@ -139,6 +139,30 @@ export function App() {
     : null;
   const teamLoading = Boolean(activeTeamEntry) && currentTeamPayload === null && teamError === null;
 
+  const pickValidMap = (teamId: string, currentMapId: string): string => {
+    if (!manifest) {
+      return currentMapId;
+    }
+    const team = manifest.teams.find((x) => x.team_id === teamId);
+    if (team && !team.maps_played.includes(currentMapId)) {
+      return team.maps_played[0] ?? manifest.maps[0]?.map_id ?? "";
+    }
+    return currentMapId;
+  };
+
+  const openEvidence = (tell: TellCardData, mapId: string, side: Side) => {
+    if (!manifest) {
+      return;
+    }
+    setInspected({
+      teamName: currentTeamPayload?.display_name ?? activeTeamEntry?.display_name ?? "",
+      mapId,
+      side,
+      tell,
+      hypothesesTested: currentTeamPayload?.hypotheses_tested ?? manifest.hypotheses_tested,
+    });
+  };
+
   return (
     <div className="app-shell">
       <header className="top-nav">
@@ -218,23 +242,11 @@ export function App() {
             error={teamError}
             onSelectTeam={(tid) => {
               setSelectedTeamId(tid);
-              const t = manifest.teams.find((x) => x.team_id === tid);
-              if (t && !t.maps_played.includes(selectedMapId)) {
-                setSelectedMapId(t.maps_played[0] ?? manifest.maps[0]?.map_id ?? "");
-              }
+              setSelectedMapId(pickValidMap(tid, selectedMapId));
             }}
             onSelectMap={setSelectedMapId}
             onSelectSide={setSelectedSide}
-            onInspectTell={(tell, mapId, side) => {
-              setInspected({
-                teamName: currentTeamPayload?.display_name ?? activeTeamEntry?.display_name ?? "",
-                mapId,
-                side,
-                tell,
-                hypothesesTested:
-                  currentTeamPayload?.hypotheses_tested ?? manifest.hypotheses_tested,
-              });
-            }}
+            onInspectTell={openEvidence}
           />
         )}
 
@@ -250,23 +262,11 @@ export function App() {
             error={teamError}
             onSelectTeam={(tid) => {
               setMirrorTeamId(tid);
-              const t = manifest.teams.find((x) => x.team_id === tid);
-              if (t && !t.maps_played.includes(mirrorMapId)) {
-                setMirrorMapId(t.maps_played[0] ?? manifest.maps[0]?.map_id ?? "");
-              }
+              setMirrorMapId(pickValidMap(tid, mirrorMapId));
             }}
             onSelectMap={setMirrorMapId}
             onSelectSide={setMirrorSide}
-            onInspectTell={(tell, mapId, side) => {
-              setInspected({
-                teamName: currentTeamPayload?.display_name ?? activeTeamEntry?.display_name ?? "",
-                mapId,
-                side,
-                tell,
-                hypothesesTested:
-                  currentTeamPayload?.hypotheses_tested ?? manifest.hypotheses_tested,
-              });
-            }}
+            onInspectTell={openEvidence}
           />
         )}
 

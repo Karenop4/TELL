@@ -95,6 +95,45 @@ export function filterTellsBySituation(
   return tells.filter((t) => activeSet.has(t.condition_id));
 }
 
+function conditionSortScore(
+  id: string,
+  heldConditions: ReadonlySet<string>,
+  presentConditions: ReadonlySet<string>,
+): number {
+  if (heldConditions.has(id)) {
+    return 0;
+  }
+  if (presentConditions.has(id)) {
+    return 1;
+  }
+  return 2;
+}
+
+function chipTitle(hasHeld: boolean, hasAny: boolean): string {
+  if (hasHeld) {
+    return "Verified Tell available for this round condition";
+  }
+  if (hasAny) {
+    return "Recorded pattern available (non-held / low sample)";
+  }
+  return "Does not apply — no recorded habit on this map and side";
+}
+
+function chipClassName(isActive: boolean, hasHeld: boolean, hasAny: boolean): string {
+  const classes = ["situation-chip"];
+  if (isActive) {
+    classes.push("situation-chip--active");
+  }
+  if (hasHeld) {
+    classes.push("situation-chip--has-held");
+  } else if (hasAny) {
+    classes.push("situation-chip--has-data");
+  } else {
+    classes.push("situation-chip--disabled");
+  }
+  return classes.join(" ");
+}
+
 interface RoundSituationFilterProps {
   readonly activeConditions: readonly string[];
   readonly tells: readonly TellCardData[];
@@ -112,45 +151,29 @@ export function RoundSituationFilter({
   const heldConditions = new Set(
     tells.filter((t) => t.status === "held").map((t) => t.condition_id),
   );
-  // Put conditions with actual Tells on this map/side first so coaches spot active intel immediately
-  const orderedOptions = [...ROUND_SITUATION_OPTIONS].sort((a, b) => {
-    const score = (id: string) => (heldConditions.has(id) ? 0 : presentConditions.has(id) ? 1 : 2);
-    return score(a.id) - score(b.id);
-  });
+  const orderedOptions = [...ROUND_SITUATION_OPTIONS].sort(
+    (a, b) =>
+      conditionSortScore(a.id, heldConditions, presentConditions) -
+      conditionSortScore(b.id, heldConditions, presentConditions),
+  );
 
   return (
     <section className="situation-bar" aria-label="Live round situation filter">
       <div className="situation-bar__row">
         <span className="situation-bar__kicker">ROUND STATE:</span>
-        <div className="situation-chips" role="group" aria-label="Round conditions">
+        <fieldset className="situation-chips">
+          <legend className="sr-only">Round conditions</legend>
           {orderedOptions.map((opt) => {
             const isActive = activeConditions.includes(opt.id);
             const hasHeld = heldConditions.has(opt.id);
             const hasAny = presentConditions.has(opt.id);
-            const isDisabled = !hasAny;
             return (
               <button
                 key={opt.id}
                 type="button"
-                disabled={isDisabled}
-                title={
-                  hasHeld
-                    ? "Verified Tell available for this round condition"
-                    : hasAny
-                      ? "Recorded pattern available (non-held / low sample)"
-                      : "Does not apply — no recorded habit on this map and side"
-                }
-                className={[
-                  "situation-chip",
-                  isActive ? "situation-chip--active" : "",
-                  hasHeld
-                    ? "situation-chip--has-held"
-                    : hasAny
-                      ? "situation-chip--has-data"
-                      : "situation-chip--disabled",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
+                disabled={!hasAny}
+                title={chipTitle(hasHeld, hasAny)}
+                className={chipClassName(isActive, hasHeld, hasAny)}
                 aria-pressed={isActive}
                 onClick={() => {
                   onToggle(opt.id);
@@ -165,7 +188,7 @@ export function RoundSituationFilter({
               </button>
             );
           })}
-        </div>
+        </fieldset>
         {activeConditions.length > 0 && (
           <button type="button" className="btn-secondary btn-compact" onClick={onClear}>
             Reset ({activeConditions.length})

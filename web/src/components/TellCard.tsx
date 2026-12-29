@@ -51,6 +51,16 @@ function categoryBadge(tell: TellCardData): string {
   return "SITE HIT";
 }
 
+function liftToneClass(lift: number | null): string {
+  if (lift === null) {
+    return "lift-pill--neutral";
+  }
+  if (lift > 0) {
+    return "lift-pill--positive";
+  }
+  return "lift-pill--negative";
+}
+
 export function TellCard({
   tell,
   rank,
@@ -59,12 +69,7 @@ export function TellCard({
   muted = false,
 }: TellCardProps) {
   const heldLift = tell.heldout.lift;
-  const liftTone =
-    heldLift === null
-      ? "lift-pill--neutral"
-      : heldLift > 0
-        ? "lift-pill--positive"
-        : "lift-pill--negative";
+  const liftTone = liftToneClass(heldLift);
   const category = categoryBadge(tell);
 
   return (
