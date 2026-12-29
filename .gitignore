@@ -1,0 +1,60 @@
+# Sky's The Limit 2026 hackathon data: licensed, must not be committed
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+*.parquet
+*.sqlite
+*.duckdb
+
+# GRID metadata & match CSVs and any derived CSV extracts
+*.csv
+meta/
+val/
+lol/
+val-ability-supplements/
+series.csv
+games.csv
+rosters.csv
+players.csv
+teams.csv
+tournaments.csv
+characters.csv
+
+# Local pipeline caches, reports, and aggregate staging (derived from GRID data)
+.tell_cache/
+/data/
+web/public/data/aggregate/
+.phase1_report/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Web
+node_modules/
+web/dist/
+web/.vite/
+web/playwright-report/
+web/test-results/
+
+# OS & Secrets
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# JetBrains IDE: keep shared project config & runConfigurations as hackathon evidence;
+# ignore user-local workspace/shelf/personal files
+.idea/workspace.xml
+.idea/shelf/
+.idea/tasks.xml
+.idea/usage.statistics.xml
+.idea/dictionaries/
+.idea/httpRequests/
+.idea/dataSources*
+.idea/markdown.xml
+.idea/queries/
