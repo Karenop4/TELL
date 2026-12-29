@@ -17,6 +17,7 @@ export async function checkAggregateAvailable(): Promise<boolean> {
     const base = datasetBasePath("aggregate");
     const resp = await fetch(`${base}/manifest.json`, {
       method: "HEAD",
+      cache: "no-store",
       headers: { Accept: "application/json" },
     });
     if (!resp.ok) {
@@ -32,6 +33,7 @@ export async function checkAggregateAvailable(): Promise<boolean> {
 export async function fetchManifest(dataset: DatasetKind): Promise<Manifest> {
   const base = datasetBasePath(dataset);
   const resp = await fetch(`${base}/manifest.json`, {
+    cache: "no-store",
     headers: { Accept: "application/json" },
   });
   if (!resp.ok) {
@@ -51,6 +53,7 @@ export async function fetchTeamTells(
 ): Promise<TeamTellsPayload> {
   const base = datasetBasePath(dataset);
   const resp = await fetch(`${base}/${dataFile}`, {
+    cache: "no-store",
     headers: { Accept: "application/json" },
   });
   if (!resp.ok) {

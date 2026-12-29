@@ -43,6 +43,7 @@ function serveLocalAggregate(
   }
   res.statusCode = 200;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method === "HEAD") {
     res.end();
