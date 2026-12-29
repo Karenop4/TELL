@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import type { MapMeta, Side, TellCardData } from "../contracts/types";
 import { EvidenceScreen } from "../screens/EvidenceScreen";
 
@@ -20,6 +21,8 @@ export function EvidenceModal({
   onClose,
 }: EvidenceModalProps) {
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
@@ -27,11 +30,12 @@ export function EvidenceModal({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div
       className="modal-backdrop"
       role="presentation"
@@ -57,6 +61,7 @@ export function EvidenceModal({
           isModal
         />
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

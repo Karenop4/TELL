@@ -238,13 +238,13 @@ export function OpponentScreen({
                   Shown compactly so you avoid over-prepping on noise
                 </span>
               </div>
-              <div className="tell-rows">
+              <div className="tell-grid">
                 {filteredOutItems.map(({ tell, rank }) => (
                   <TellCard
                     key={tell.tell_id}
                     tell={tell}
                     rank={rank}
-                    compact
+                    muted
                     triggersNow={isFiltering}
                     onInspect={(item) => {
                       onInspectTell(item, selectedMapId, selectedSide);

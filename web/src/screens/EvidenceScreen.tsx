@@ -39,26 +39,30 @@ export function EvidenceScreen({
   return (
     <section className={isModal ? "evidence-modal-body" : "screen"} aria-label="Evidence">
       <div className="evidence-topbar">
-        <StatusBadge status={tell.status} />
-        <button type="button" className="btn-secondary" onClick={onBack}>
-          {isModal ? "✕ Close (Esc)" : "← Back to Cards"}
+        <div className="evidence-topbar__title">
+          <StatusBadge status={tell.status} />
+          <h2>
+            {teamName} · {mapMeta?.display_name ?? "Map"} (
+            {side === "attack" ? "Attack" : "Defense"})
+          </h2>
+        </div>
+        <button type="button" className="btn-close" onClick={onBack}>
+          {isModal ? "✕ Close" : "← Back"}
         </button>
       </div>
 
-      <header className="screen-header">
-        <h2>
-          {teamName} · {mapMeta?.display_name ?? "Map"} ({side === "attack" ? "Attack" : "Defense"})
-        </h2>
-        <p className="evidence-statement">
-          <strong>When:</strong> {tell.condition_label} → <strong>They do:</strong>{" "}
-          {tell.behavior_label}
+      <p className="evidence-statement">
+        <span className="tell-tag">IF</span> {tell.condition_label}{" "}
+        <span className="evidence-arrow">→</span>{" "}
+        <span className="tell-tag tell-tag--expect">CALL</span>{" "}
+        <strong>{tell.behavior_label}</strong>
+      </p>
+
+      {tell.position_semantics === "cast_position" && (
+        <p className="cast-warning">
+          Ability positions show where the player cast the ability, never where it landed.
         </p>
-        {tell.position_semantics === "cast_position" && (
-          <p className="cast-warning">
-            Ability positions show where the player cast the ability, never where it landed.
-          </p>
-        )}
-      </header>
+      )}
 
       <div className="evidence-layout">
         <SvgMapView
@@ -68,65 +72,75 @@ export function EvidenceScreen({
         />
 
         <div className="evidence-details">
-          <div className="detail-card">
-            <h3>Discovery Split (Earlier Series)</h3>
-            <dl className="stat-list">
-              <div>
-                <dt>Conditional hits / opportunities</dt>
-                <dd>
-                  {tell.discovery.conditional.k}/{tell.discovery.conditional.n} (
-                  {formatPct(tell.discovery.conditional.rate)})
-                </dd>
-              </div>
-              <div>
-                <dt>Wilson 95% interval</dt>
-                <dd>{formatWilson(tell.discovery.conditional)}</dd>
-              </div>
-              <div>
-                <dt>Baseline (same team, map, side)</dt>
-                <dd>
-                  {tell.discovery.baseline.k}/{tell.discovery.baseline.n} (
-                  {formatPct(tell.discovery.baseline.rate)}) ·{" "}
-                  {formatWilson(tell.discovery.baseline)}
-                </dd>
-              </div>
-              <div>
-                <dt>Discovery lift</dt>
-                <dd>{formatLift(tell.discovery.lift)}</dd>
-              </div>
-            </dl>
+          <div className="evidence-splits-grid">
+            <div className="detail-card">
+              <h3>Earlier Discovery</h3>
+              <dl className="stat-list">
+                <div>
+                  <dt>Conditional rate</dt>
+                  <dd>
+                    <strong>
+                      {tell.discovery.conditional.k}/{tell.discovery.conditional.n} (
+                      {formatPct(tell.discovery.conditional.rate)})
+                    </strong>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Wilson 95% CI</dt>
+                  <dd>{formatWilson(tell.discovery.conditional)}</dd>
+                </div>
+                <div>
+                  <dt>Normal baseline</dt>
+                  <dd>
+                    {tell.discovery.baseline.k}/{tell.discovery.baseline.n} (
+                    {formatPct(tell.discovery.baseline.rate)}) ·{" "}
+                    {formatWilson(tell.discovery.baseline)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Discovery lift</dt>
+                  <dd>
+                    <strong>{formatLift(tell.discovery.lift)}</strong>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="detail-card detail-card--heldout">
+              <h3>Later Held-Out</h3>
+              <dl className="stat-list">
+                <div>
+                  <dt>Conditional rate</dt>
+                  <dd>
+                    <strong>
+                      {tell.heldout.conditional.k}/{tell.heldout.conditional.n} (
+                      {formatPct(tell.heldout.conditional.rate)})
+                    </strong>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Wilson 95% CI</dt>
+                  <dd>{formatWilson(tell.heldout.conditional)}</dd>
+                </div>
+                <div>
+                  <dt>Normal baseline</dt>
+                  <dd>
+                    {tell.heldout.baseline.k}/{tell.heldout.baseline.n} (
+                    {formatPct(tell.heldout.baseline.rate)}) · {formatWilson(tell.heldout.baseline)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Held-out lift</dt>
+                  <dd>
+                    <strong>{formatLift(tell.heldout.lift)}</strong>
+                  </dd>
+                </div>
+              </dl>
+            </div>
           </div>
 
           <div className="detail-card">
-            <h3>Held-out Split (Later Series — Never Used for Discovery)</h3>
-            <dl className="stat-list">
-              <div>
-                <dt>Conditional hits / opportunities</dt>
-                <dd>
-                  {tell.heldout.conditional.k}/{tell.heldout.conditional.n} (
-                  {formatPct(tell.heldout.conditional.rate)})
-                </dd>
-              </div>
-              <div>
-                <dt>Wilson 95% interval</dt>
-                <dd>{formatWilson(tell.heldout.conditional)}</dd>
-              </div>
-              <div>
-                <dt>Baseline (same team, map, side)</dt>
-                <dd>
-                  {tell.heldout.baseline.k}/{tell.heldout.baseline.n} (
-                  {formatPct(tell.heldout.baseline.rate)}) · {formatWilson(tell.heldout.baseline)}
-                </dd>
-              </div>
-              <div>
-                <dt>Held-out lift</dt>
-                <dd>{formatLift(tell.heldout.lift)}</dd>
-              </div>
-            </dl>
-          </div>
-
-          <div className="detail-card">
-            <h3>Audit Trail</h3>
+            <h3>Audit Trail (Chronological Split)</h3>
             <p className="audit-meta">
               Hypotheses tested for this team: <strong>{hypothesesTested}</strong>
             </p>

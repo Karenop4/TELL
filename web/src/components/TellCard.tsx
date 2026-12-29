@@ -6,7 +6,7 @@ interface TellCardProps {
   readonly rank: number;
   readonly onInspect: (tell: TellCardData) => void;
   readonly triggersNow?: boolean;
-  readonly compact?: boolean;
+  readonly muted?: boolean;
 }
 
 export function formatPct(value: number | null): string {
@@ -56,7 +56,7 @@ export function TellCard({
   rank,
   onInspect,
   triggersNow = false,
-  compact = false,
+  muted = false,
 }: TellCardProps) {
   const heldLift = tell.heldout.lift;
   const liftTone =
@@ -67,51 +67,8 @@ export function TellCard({
         : "lift-pill--negative";
   const category = categoryBadge(tell);
 
-  if (compact) {
-    return (
-      <article className={`tell-row tell-row--${tell.status}`}>
-        <div className="tell-row__main">
-          <div className="tell-row__badges">
-            <span className="tell-rank">#{rank}</span>
-            <span className="category-tag">{category}</span>
-            <StatusBadge status={tell.status} />
-            {triggersNow && <span className="trigger-pill">● Triggers now</span>}
-          </div>
-          <p className="tell-row__text">
-            <strong>IF</strong> {tell.condition_label} → <strong>EXPECT</strong>{" "}
-            {tell.behavior_label}
-          </p>
-          <p className="tell-row__stats">
-            Held-out:{" "}
-            <strong>
-              {tell.heldout.conditional.k}/{tell.heldout.conditional.n} (
-              {formatPct(tell.heldout.conditional.rate)}, {formatLift(tell.heldout.lift)})
-            </strong>{" "}
-            · {formatWilson(tell.heldout.conditional)} · Discovery: {tell.discovery.conditional.k}/
-            {tell.discovery.conditional.n} ({formatPct(tell.discovery.conditional.rate)},{" "}
-            {formatLift(tell.discovery.lift)})
-          </p>
-          {tell.position_semantics === "cast_position" && (
-            <p className="cast-warning cast-warning--inline">
-              Cast position only — landing locations are not in the data.
-            </p>
-          )}
-        </div>
-        <button
-          type="button"
-          className="btn-secondary tell-row__cta"
-          onClick={() => {
-            onInspect(tell);
-          }}
-        >
-          Inspect Evidence →
-        </button>
-      </article>
-    );
-  }
-
   return (
-    <article className={`tell-card tell-card--${tell.status}`}>
+    <article className={`tell-card tell-card--${tell.status}${muted ? " tell-card--muted" : ""}`}>
       <div className="tell-card__header">
         <div className="tell-card__rank-row">
           <span className="tell-rank">#{rank}</span>
@@ -189,7 +146,7 @@ export function TellCard({
       <div className="tell-card__footer">
         <button
           type="button"
-          className="btn-primary"
+          className={muted ? "btn-secondary" : "btn-primary"}
           onClick={() => {
             onInspect(tell);
           }}
