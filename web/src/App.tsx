@@ -6,7 +6,7 @@ import type {
   TeamTellsPayload,
   TellCardData,
 } from "./contracts/types";
-import { fetchManifest, fetchTeamTells } from "./data/loader";
+import { checkAggregateAvailable, fetchManifest, fetchTeamTells } from "./data/loader";
 import { DatasetBanner } from "./components/DatasetBanner";
 import { EvidenceModal } from "./components/EvidenceModal";
 import { GlossaryModal } from "./components/GlossaryModal";
@@ -43,6 +43,25 @@ export function App() {
   const [teamError, setTeamError] = useState<string | null>(null);
   const [inspected, setInspected] = useState<InspectedEvidence | null>(null);
   const [glossaryOpen, setGlossaryOpen] = useState<boolean>(false);
+  const [aggregateAvailable, setAggregateAvailable] = useState<boolean>(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    checkAggregateAvailable()
+      .then((ok) => {
+        if (!cancelled) {
+          setAggregateAvailable(ok);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setAggregateAvailable(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSwitchDataset = (next: DatasetKind) => {
     setDatasetKind(next);
@@ -203,6 +222,7 @@ export function App() {
           datasetKind={manifest.dataset_kind}
           datasetLabel={manifest.dataset_label}
           hypothesesTested={manifest.hypotheses_tested}
+          aggregateAvailable={aggregateAvailable}
           onSwitchDataset={handleSwitchDataset}
         />
       )}

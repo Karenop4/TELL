@@ -12,6 +12,23 @@ function datasetBasePath(dataset: DatasetKind): string {
   return `${normalizedBase}data/${dataset}`;
 }
 
+export async function checkAggregateAvailable(): Promise<boolean> {
+  try {
+    const base = datasetBasePath("aggregate");
+    const resp = await fetch(`${base}/manifest.json`, {
+      method: "HEAD",
+      headers: { Accept: "application/json" },
+    });
+    if (!resp.ok) {
+      return false;
+    }
+    const contentType = resp.headers.get("content-type") ?? "";
+    return contentType.includes("application/json");
+  } catch {
+    return false;
+  }
+}
+
 export async function fetchManifest(dataset: DatasetKind): Promise<Manifest> {
   const base = datasetBasePath(dataset);
   const resp = await fetch(`${base}/manifest.json`, {

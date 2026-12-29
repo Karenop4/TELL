@@ -79,18 +79,20 @@ export function GlossaryModal({ onClose }: GlossaryModalProps) {
             </div>
             <div>
               <dt>
-                <code>k/n</code> &amp; <code>95% CI</code>
+                <code>k/n</code>, <code>95% CI</code> &amp; <code>BH q</code>
               </dt>
               <dd>
-                Exact hits (<code>k</code>) out of opportunities (<code>n</code>) plus a Wilson 95%
-                confidence interval showing sample uncertainty.
+                Exact hits (<code>k</code>) out of opportunities (<code>n</code>), Wilson 95%
+                confidence interval, and Benjamini-Hochberg permutation <code>q-value</code>{" "}
+                controlling false positives across multiple tests.
               </dd>
             </div>
             <div>
-              <dt>Discovery vs Held-Out</dt>
+              <dt>Discovery / Held-Out / Lockbox</dt>
               <dd>
-                Matches are split chronologically by date: earliest 60% discover habits; latest 40%
-                test whether they still hold.
+                Matches are split chronologically by date: earliest 50% discover &amp; rank habits,
+                next 30% test them with within-series permutations + BH-FDR, and final 20% sit
+                untouched as an audit lockbox.
               </dd>
             </div>
           </dl>

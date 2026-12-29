@@ -1,6 +1,6 @@
 # TELL Methodology
 
-TELL detects a VALORANT team's **conditional habits** ("when condition X occurs, the team performs behavior Y") and validates every candidate habit **out-of-sample on chronologically later matches** that were never used for discovery.
+TELL detects a VALORANT team's **conditional habits** ("when condition X occurs, the team performs behavior Y"), ranks candidates strictly by earlier **Discovery** data, tests them out-of-sample with a **within-series permutation test + Benjamini-Hochberg FDR correction**, and audits surviving habits once on a **final untouched chronological lockbox**.
 
 ## 1. Core Definitions
 
@@ -19,48 +19,56 @@ TELL detects a VALORANT team's **conditional habits** ("when condition X occurs,
   $$\text{Lift} = P(\text{behavior} \mid \text{condition}) - P(\text{behavior})$$
   Always computed within the same `(team_id, map_id, side)`.
 
-## 2. Chronological Series-Date Splitting (No Round Leakage)
+## 2. Three-Way Chronological Series-Date Split (Zero Round Leakage)
 
 For every `(team_id, map_id, side)`:
 1. Unique series are sorted chronologically by `(scheduled_start, series_id)`.
-2. The earliest `floor(N * discovery_split_ratio)` series form the **Discovery** split (default `60%`, minimum 1 series).
-3. All remaining later series form the **Held-out** split (minimum 1 series; if fewer than 2 series exist, held-out is empty and the habit is labeled `insufficient_data`).
-4. Rounds from the same series never cross the discovery/held-out boundary.
+2. When at least 3 series exist, series are partitioned strictly by date into three disjoint sets:
+   - **Discovery** (`50%`, earliest series): used exclusively to discover and **rank** the top 5 candidate habits.
+   - **Held-out** (`30%`, middle series): used to validate Discovery-screened candidates via within-series permutation testing and Benjamini-Hochberg FDR control.
+   - **Final Untouched Lockbox** (`20%`, strictly most recent series): never used for discovery, ranking, threshold selection, or FDR classification—evaluated once as an out-of-time reality check.
+3. Rounds from the same series never cross any split boundary.
+4. **Discovery-only ranking**: Top-5 Tell cards per `(team, map, side)` are ordered strictly by Discovery sample sufficiency and descending Discovery lift—**never** by Held-out lift or `held` status—preventing selection bias from inflating displayed validation numbers.
 
-## 3. Uncertainty & Fixed Thresholds
+## 3. Permutation Test, Benjamini-Hochberg FDR & Fixed Thresholds
 
-- Every baseline and conditional proportion is reported with exact `k/n` counts and a **Wilson 95% confidence interval** bounded in `[0, 1]`.
-- All thresholds live in one single file (`pipeline/config/thresholds.json`) validated by `contracts/v1/thresholds.schema.json`, and are **never tuned on the held-out set**:
+- Every baseline and conditional rate shows exact `k/n` counts and a **Wilson 95% confidence interval** bounded in `[0, 1]`.
+- **Within-series permutation test**: For every Discovery-screened hypothesis (`discovery_n >= 8`, `discovery_lift >= +8 pp`) that also meets `heldout_n >= 5`, TELL runs `500` deterministic seeded permutations on Held-out by **shuffling condition labels strictly within each series** (preserving per-series condition counts and baseline rates) to compute a one-sided permutation `p_value`.
+- **Multiple-testing control (Benjamini-Hochberg FDR)**: Across all Discovery-screened testable hypotheses, TELL adjusts permutation p-values using step-up Benjamini-Hochberg to produce `q_value` and requires `q_value <= 0.10` for `status = "held"`.
+- **Null-data verification**: Unit test `test_null_random_data_yields_almost_no_held_tells` confirms that pure independent random data produces near-zero false-positive `held` tells (compared to 5–10% without permutation + FDR).
+- All thresholds live in one config file ([`pipeline/config/thresholds.json`](../pipeline/config/thresholds.json)) validated by `contracts/v1/thresholds.schema.json` and are **never tuned on held-out or lockbox series**:
+  - `discovery_split_ratio = 0.5`, `heldout_split_ratio = 0.3`, `lockbox_split_ratio = 0.2`
   - `min_discovery_n = 8`, `min_heldout_n = 5`
-  - `min_discovery_lift = 0.08` (+8 percentage points), `min_heldout_lift = 0.03` (+3 percentage points)
-  - `max_tells_per_view = 5`
-- Status classification:
-  - **`held`**: both discovery and held-out meet minimum sample and lift thresholds.
-  - **`broke`**: both splits meet minimum sample size, but lift failed to meet thresholds in discovery or held-out.
-  - **`insufficient_data`**: discovery or held-out sample size is below minimum threshold.
-- **Multiple testing transparency**: TELL always counts and displays total `hypotheses_tested` in both `manifest.json` and per-team files.
+  - `min_discovery_lift = 0.08`, `min_heldout_lift = 0.03`
+  - `permutation_count = 500`, `max_fdr_q = 0.10`, `max_tells_per_view = 5`
 
-## 4. Real-Data Chronological Validation Summary (Local 80-Series Run)
+## 4. Full-Corpus Real-Data Results (All 857 VALORANT Series)
 
-To verify that TELL separates genuine recurring habits from noise without tuning thresholds on held-out matches, we ran the production pipeline locally against **80 chronological VALORANT series** from `STL_DATA_DIR` (48 teams, 9 maps, **36,360 hypotheses tested**):
+Running `pipeline.cli aggregate` locally over **all 857 VALORANT series** in `STL_DATA_DIR` (**160 teams, 13 maps, 196,920 hypotheses tested**):
 
-| Outcome (Top-5 Views) | Count | Meaning |
-|---|---:|---|
-| **`held`** | **94** | Positive lift above fixed thresholds in both earlier discovery series and later held-out series |
-| **`broke`** | **611** | Sufficient sample size, but failed to hold out-of-sample (flagged instead of fooling a coach) |
-| **`insufficient_data`** | **1,315** | Below `min_discovery_n` or `min_heldout_n` (transparently marked rather than overstating precision) |
+| Outcome (Top-5 Discovery-Ranked Views) | Count | Share of Powered Cards | Meaning |
+|---|---:|---:|---|
+| **`held`** | **127** | **2.5%** | Passed Discovery + Held-out lift **and** within-series permutation BH-FDR (`q <= 0.10`) |
+| **`broke`** | **5,017** | **97.5%** | Met sample size, but failed out-of-sample lift or permutation BH-FDR (noise filtered out) |
+| **`insufficient_data`** | **5,796** | — | Below `min_discovery_n` or `min_heldout_n` |
 
-- **Breakdown of the 94 `held` Tells by behavior family**:
-  - **Early utility cast zone & < 5s bursts (`cast_position`)**: **46** (`19` ultra-fast `< 5s` bursts, `16` East-half casts, `11` West-half casts)
-  - **Defender distribution at `t = 15s` (`player_position`)**: **26** (unlocked after Phase 2 replaced full-state-only polling with partial-event defender tracking)
-  - **First contact / bomb plant half (`contact_or_plant`)**: **22**
-  - **Operator anchor zone**: **0** in this 80-series slice—because Operator-buy rounds per team/map/side are sparse and rightly fall into `insufficient_data` until larger multi-split samples are ingested.
-- **Mirror validation (Cloud9)**: **6 `held` Tells** surfaced on Cloud9 across Abyss, Fracture, and Lotus.
-- **Performance & determinism**: Streaming 80 compressed `.jsonl.zst` series populated `.tell_cache` in ~3m 22s; re-running the identical 80-series backtest hit **80/80 Feature Matrix Cache entries** and completed in **0.94 seconds** with byte-identical output.
+- **Main coaching takeaway**: Under strict statistical control, **97.5% of powered top-5 discovery habits fail to survive out-of-sample permutation + FDR testing**. TELL's biggest value is stopping coaches from over-prepping against noise while isolating the small set of durable habits.
+- **Breakdown of the 127 `held` Tells**:
+  - **Early utility cast timing & zone (`cast_position`)**: **68** (`40` ultra-fast `< 5s` casts, `17` West-half casts, `11` East-half casts)
+  - **Defender distribution at `t = 15s`**: **31**
+  - **First contact / plant half**: **26**
+  - **Operator anchor zone (`operator_zone_{west,east}`)**: **2** (and **9** `held` Tells total involving an Operator condition or behavior, e.g. defender weight or fast utility when holding/losing an Operator—Operator-specific habits remain rare because Operator rounds per team/map are sparse).
+- **Mirror findings (Cloud9 & Cloud9 GC)**:
+  - **Cloud9 (VCT Americas)**: **1 `held` Tell** — Bind Defense when leading in score → 2+ abilities cast in first 5s (`cast_position`: Discovery `8/10, +13.3 pp`; Held-out `10/11, +7.6 pp`; `p = 0.002`, `q = 0.037`).
+  - **Cloud9 GC**: **2 `held` Tells** on Lotus Defense that also stayed positive in the untouched Lockbox:
+    - Full buy (`>= 18,000`) → 3+ defenders in East half at `t = 15s` (Discovery `15/15, +28.6 pp`; Held-out `18/21, +14.7 pp`; `q = 0.037`; Lockbox `7/10, +3.3 pp`).
+    - Low buy (`< 15,000`) → 3+ defenders in West half at `t = 15s` (Discovery `8/12, +38.1 pp`; Held-out `6/9, +37.6 pp`; `q = 0.068`; Lockbox `1/2, +16.7 pp`).
+- **Final Untouched Lockbox Audit (run once)**:
+  - Of the `93` `held` Tells with `n >= 1` opportunities in the most recent 20% Lockbox series, **`44/93 (47.3%)` remained positive with mean lift `+1.62 pp`** (vs. `43.8%` and `+0.76 pp` for `broke` Tells), including **18 non-low-buy `held` Tells** with `n >= 5` and Lockbox lift `> +5 pp`. Pro VALORANT teams adapt rapidly across patches and events, so even genuine habits decay over time—which is why TELL always shows recency, counts, intervals, and lockbox performance transparently.
 
-## 5. Data Hygiene & Known Limitations
+## 5. Known Limitations & Honest Caveats
 
-- **Ability cast vs. landing position**: Neither GRID nor `val-ability-supplements` provides ability landing coordinates. TELL explicitly marks utility tells with `position_semantics: "cast_position"` and displays a warning on cards and maps.
-- **Rolled-back games and `!` reversals**: Abandoned maps (`series-!started-game`), reversed `!` events (`team-!won-round`, `player-!completed-plantBomb`), multi-session feeds (`grid-started-feed`), invalid sessions (`valid: false`), and aborted rounds without a winner are handled deterministically.
-- **Low-rate movement feeds**: VCT Americas 2025 feeds sample movement at 1 Hz instead of 5 Hz; TELL detects this automatically in `DataQualityFlags`.
-- **Coordinate zones**: Map views are drawn from original normalized `[0, 1] x [0, 1]` schematic lane geometry (3-lane layouts for 3-site maps like Lotus/Haven; 2-wing + Mid layouts for 2-site maps like Ascent) using GRID `map.bounds` with zero Riot artwork or logos.
+- **Ability cast position is not landing position**: Neither GRID nor `val-ability-supplements` provides ability landing coordinates. TELL explicitly marks utility tells with `position_semantics: "cast_position"` and displays a warning on cards and maps.
+- **Economy confounding**: Low-buy (`< 15,000`) utility habits can partly reflect having fewer abilities purchased rather than purely tactical intent; coaches should weigh economy-conditioned habits alongside full-buy and score/round-outcome habits.
+- **Sector geometry vs. site callouts**: Current behaviors split normalized `[0, 1] x [0, 1]` coordinates into directional halves (`West`/`East`, `North`/`South`) rendered over map-aware schematic zones rather than clustering custom A/B/C bomb-site polygons—a deliberate simplicity trade-off noted for future iteration.
+- **Rolled-back games, `!` reversals, and 1 Hz movement**: Abandoned maps (`series-!started-game`), reversed `!` events, multi-session feeds, `valid: false` sessions, aborted rounds without a winner, and 1 Hz VCT Americas movement feeds are handled deterministically and recorded in `DataQualityFlags`.

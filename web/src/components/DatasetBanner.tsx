@@ -4,6 +4,7 @@ interface DatasetBannerProps {
   readonly datasetKind: DatasetKind;
   readonly datasetLabel: string;
   readonly hypothesesTested: number;
+  readonly aggregateAvailable: boolean;
   readonly onSwitchDataset: (next: DatasetKind) => void;
 }
 
@@ -11,6 +12,7 @@ export function DatasetBanner({
   datasetKind,
   datasetLabel,
   hypothesesTested,
+  aggregateAvailable,
   onSwitchDataset,
 }: DatasetBannerProps) {
   const isSynthetic = datasetKind === "synthetic";
@@ -27,35 +29,37 @@ export function DatasetBanner({
           <strong>{datasetLabel}</strong>
           <span className="dataset-meta">
             {isSynthetic
-              ? "Built-in demo fixtures (no raw GRID data) · "
+              ? "Public demo fixtures (run `make real` locally for official GRID feeds) · "
               : "Computed locally from official GRID VALORANT feeds · "}
             Hypotheses tested: <strong>{hypothesesTested.toLocaleString("en-US")}</strong>
           </span>
         </div>
       </div>
-      <fieldset className="dataset-switcher">
-        <legend className="sr-only">Dataset selector</legend>
-        <button
-          type="button"
-          className={`btn-toggle ${isSynthetic ? "btn-toggle--active" : ""}`}
-          aria-pressed={isSynthetic}
-          onClick={() => {
-            onSwitchDataset("synthetic");
-          }}
-        >
-          Synthetic Demo
-        </button>
-        <button
-          type="button"
-          className={`btn-toggle ${!isSynthetic ? "btn-toggle--active" : ""}`}
-          aria-pressed={!isSynthetic}
-          onClick={() => {
-            onSwitchDataset("aggregate");
-          }}
-        >
-          Aggregate
-        </button>
-      </fieldset>
+      {aggregateAvailable && (
+        <fieldset className="dataset-switcher">
+          <legend className="sr-only">Dataset selector</legend>
+          <button
+            type="button"
+            className={`btn-toggle ${isSynthetic ? "btn-toggle--active" : ""}`}
+            aria-pressed={isSynthetic}
+            onClick={() => {
+              onSwitchDataset("synthetic");
+            }}
+          >
+            Synthetic Demo
+          </button>
+          <button
+            type="button"
+            className={`btn-toggle ${!isSynthetic ? "btn-toggle--active" : ""}`}
+            aria-pressed={!isSynthetic}
+            onClick={() => {
+              onSwitchDataset("aggregate");
+            }}
+          >
+            Aggregate
+          </button>
+        </fieldset>
+      )}
     </section>
   );
 }

@@ -6,10 +6,14 @@ export type PositionSemantics = "cast_position" | "contact_or_plant" | "player_p
 export interface ThresholdsSnapshot {
   readonly schema_version: "1.0.0";
   readonly discovery_split_ratio: number;
+  readonly heldout_split_ratio: number;
+  readonly lockbox_split_ratio: number;
   readonly min_discovery_n: number;
   readonly min_heldout_n: number;
   readonly min_discovery_lift: number;
   readonly min_heldout_lift: number;
+  readonly permutation_count: number;
+  readonly max_fdr_q: number;
   readonly max_tells_per_view: number;
   readonly defender_snapshot_seconds: number;
   readonly early_utility_window_seconds: number;
@@ -90,8 +94,11 @@ export interface TellCardData {
   readonly behavior_label: string;
   readonly position_semantics: PositionSemantics;
   readonly status: TellStatus;
+  readonly p_value: number | null;
+  readonly q_value: number | null;
   readonly discovery: SplitMetrics;
   readonly heldout: SplitMetrics;
+  readonly lockbox: SplitMetrics;
   readonly evidence_points: readonly EvidencePoint[];
 }
 
@@ -249,6 +256,14 @@ export function parseManifest(raw: unknown): Manifest {
         raw.thresholds.discovery_split_ratio,
         "thresholds.discovery_split_ratio",
       ),
+      heldout_split_ratio: assertNumber(
+        raw.thresholds.heldout_split_ratio,
+        "thresholds.heldout_split_ratio",
+      ),
+      lockbox_split_ratio: assertNumber(
+        raw.thresholds.lockbox_split_ratio,
+        "thresholds.lockbox_split_ratio",
+      ),
       min_discovery_n: assertNumber(raw.thresholds.min_discovery_n, "thresholds.min_discovery_n"),
       min_heldout_n: assertNumber(raw.thresholds.min_heldout_n, "thresholds.min_heldout_n"),
       min_discovery_lift: assertNumber(
@@ -259,6 +274,11 @@ export function parseManifest(raw: unknown): Manifest {
         raw.thresholds.min_heldout_lift,
         "thresholds.min_heldout_lift",
       ),
+      permutation_count: assertNumber(
+        raw.thresholds.permutation_count,
+        "thresholds.permutation_count",
+      ),
+      max_fdr_q: assertNumber(raw.thresholds.max_fdr_q, "thresholds.max_fdr_q"),
       max_tells_per_view: assertNumber(
         raw.thresholds.max_tells_per_view,
         "thresholds.max_tells_per_view",
@@ -338,8 +358,11 @@ export function parseTeamTellsPayload(raw: unknown): TeamTellsPayload {
         behavior_label: assertString(t.behavior_label, "tell.behavior_label"),
         position_semantics: semantics,
         status,
+        p_value: assertNullableNumber(t.p_value, "tell.p_value"),
+        q_value: assertNullableNumber(t.q_value, "tell.q_value"),
         discovery: parseSplitMetrics(t.discovery, "tell.discovery"),
         heldout: parseSplitMetrics(t.heldout, "tell.heldout"),
+        lockbox: parseSplitMetrics(t.lockbox, "tell.lockbox"),
         evidence_points: points,
       };
     });

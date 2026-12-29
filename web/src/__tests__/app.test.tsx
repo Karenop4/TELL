@@ -57,6 +57,8 @@ describe("TELL Web App — Coach Flows & Security", () => {
     await waitFor(() => {
       expect(screen.getByText(/Synthetic Demo Dataset/i)).toBeInTheDocument();
     });
+    // Aggregate button stays hidden when /data/aggregate/manifest.json returns 404 (public Pages)
+    expect(screen.queryByRole("button", { name: "Aggregate" })).not.toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText(/After losing the previous round/i)).toBeInTheDocument();
@@ -94,6 +96,8 @@ describe("TELL Web App — Coach Flows & Security", () => {
     await waitFor(() => {
       expect(screen.getByText(/Synthetic Demo Dataset/i)).toBeInTheDocument();
     });
+    // Aggregate button stays hidden when /data/aggregate/manifest.json returns 404 (public Pages)
+    expect(screen.queryByRole("button", { name: "Aggregate" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Mirror" }));
     await waitFor(() => {
@@ -162,6 +166,8 @@ describe("TELL Web App — Coach Flows & Security", () => {
     await waitFor(() => {
       expect(screen.getByText(/Synthetic Demo Dataset/i)).toBeInTheDocument();
     });
+    // Aggregate button stays hidden when /data/aggregate/manifest.json returns 404 (public Pages)
+    expect(screen.queryByRole("button", { name: "Aggregate" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Open coach glossary/i }));
     expect(screen.getByRole("dialog", { name: /Quick Coach Glossary/i })).toBeInTheDocument();

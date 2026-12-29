@@ -130,9 +130,21 @@ export function EvidenceScreen({
           </div>
 
           <div className="detail-card">
-            <h3>Audit Trail (Chronological Split)</h3>
+            <h3>Audit Trail &amp; Permutation Test</h3>
             <p className="audit-meta">
               Hypotheses tested for this team: <strong>{hypothesesTested}</strong>
+              {tell.p_value !== null && (
+                <>
+                  {" "}
+                  · Permutation <code>p={tell.p_value.toFixed(3)}</code>
+                </>
+              )}
+              {tell.q_value !== null && (
+                <>
+                  {" "}
+                  · BH-FDR <code>q={tell.q_value.toFixed(3)}</code>
+                </>
+              )}
             </p>
             <div className="series-group">
               <strong>Discovery series IDs:</strong>{" "}
@@ -146,6 +158,14 @@ export function EvidenceScreen({
               <strong>Held-out series IDs:</strong>{" "}
               <span>
                 {tell.heldout.series_ids.length > 0 ? tell.heldout.series_ids.join(", ") : "None"}
+              </span>
+            </div>
+            <div className="series-group">
+              <strong>Final untouched Lockbox ({tell.lockbox.series_ids.length} series):</strong>{" "}
+              <span>
+                {tell.lockbox.conditional.n > 0
+                  ? `${tell.lockbox.conditional.k}/${tell.lockbox.conditional.n} (${formatPct(tell.lockbox.conditional.rate)}, lift ${formatLift(tell.lockbox.lift)}) · IDs: ${tell.lockbox.series_ids.join(", ")}`
+                  : "Too few series for a separate lockbox split"}
               </span>
             </div>
           </div>

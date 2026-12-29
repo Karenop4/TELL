@@ -58,19 +58,24 @@ export function MethodScreen({ thresholds, hypothesesTested }: MethodScreenProps
           <h3>Chronological Backtesting &amp; Uncertainty</h3>
           <dl className="method-list">
             <div>
-              <dt>Split by Series Date (Never by Round)</dt>
+              <dt>3-Way Chronological Split (Never by Round)</dt>
               <dd>
-                For every team, map, and side, matches are ordered by series date. The first{" "}
-                {Math.round(thresholds.discovery_split_ratio * 100)}% of series form the{" "}
-                <strong>Discovery</strong> set and the remaining later series form the{" "}
-                <strong>Held-out</strong> set. Rounds from the same series never cross the split.
+                For every team, map, and side, matches are ordered by series date into{" "}
+                <strong>Discovery</strong> ({Math.round(thresholds.discovery_split_ratio * 100)}%),{" "}
+                <strong>Held-out</strong> ({Math.round(thresholds.heldout_split_ratio * 100)}%), and
+                a final untouched <strong>Lockbox</strong> (
+                {Math.round(thresholds.lockbox_split_ratio * 100)}%). Cards are ranked strictly by
+                Discovery lift — never by Held-out results.
               </dd>
             </div>
             <div>
-              <dt>Wilson 95% Confidence Interval</dt>
+              <dt>Within-Series Permutation Test &amp; Benjamini-Hochberg FDR</dt>
               <dd>
-                Every rate shows exact <code>k/n</code> counts plus a Wilson 95% interval so small
-                samples visibly show wide uncertainty instead of false precision.
+                Every Discovery-screened hypothesis is tested on Held-out by shuffling condition
+                labels strictly within each series ({thresholds.permutation_count} permutations) and
+                adjusting p-values with Benjamini-Hochberg FDR (
+                <code>q ≤ {thresholds.max_fdr_q}</code>
+                ). Random noise yields near-zero false-positive <strong>Held</strong> tells.
               </dd>
             </div>
             <div>
@@ -78,11 +83,12 @@ export function MethodScreen({ thresholds, hypothesesTested }: MethodScreenProps
               <dd>
                 <strong>Held</strong>: discovery n ≥ {thresholds.min_discovery_n}, held-out n ≥{" "}
                 {thresholds.min_heldout_n}, discovery lift ≥{" "}
-                {(thresholds.min_discovery_lift * 100).toFixed(0)} pp, and held-out lift ≥{" "}
-                {(thresholds.min_heldout_lift * 100).toFixed(0)} pp. <strong>Broke</strong>: enough
-                rounds, but lift failed to hold on later matches. <strong>Insufficient data</strong>
-                : too few rounds to judge. Thresholds live in one config file and are never tuned on
-                the held-out set.
+                {(thresholds.min_discovery_lift * 100).toFixed(0)} pp, held-out lift ≥{" "}
+                {(thresholds.min_heldout_lift * 100).toFixed(0)} pp, <strong>and</strong> BH-FDR q ≤{" "}
+                {thresholds.max_fdr_q}. <strong>Broke</strong>: enough rounds, but failed lift or
+                permutation FDR on later matches. <strong>Insufficient data</strong>: too few rounds
+                to judge. Thresholds live in one config file and are never tuned on held-out or
+                lockbox series.
               </dd>
             </div>
             <div>

@@ -15,7 +15,8 @@ TELL identifies a team's **conditional habits** (*"when condition X occurs, the 
 TELL unifies both Category 1 featured blueprints under a single falsifiable backtesting framework:
 - **Utility Placement & Ability Analysis**: Evaluates early-round utility cast zones and ultra-fast (< 5s) utility bursts conditioned on round economy, score state, and previous round outcomes—always explicitly labeled **cast position only** (never landing spot).
 - **Operator Tendency & Sniper Profiler**: Tracks Operator ownership (`operator_owned`) and post-loss rounds (`operator_lost_prev`) against Operator anchor zones (`operator_zone_west`, `operator_zone_east`) and defender heavy setups (`t = 15s`).
-- **Out-of-Sample Proof**: Every card reports exact `k/n`, Wilson 95% confidence intervals, baseline vs. conditional rates, lift, total hypotheses tested, and a transparent status: `Held`, `Broke`, or `Insufficient data`.
+- **Out-of-Sample Proof (Anti-False-Positive Rigor)**: Candidates are ranked strictly by **Discovery** lift (never by held-out results) and validated via a **within-series permutation test (500 shuffles/series) + Benjamini-Hochberg FDR (`q <= 0.10`)** plus a **final untouched 20% Lockbox** split. Every card reports exact `k/n`, Wilson 95% confidence intervals, `BH q`, total hypotheses tested, and an honest status: `Held`, `Broke`, or `Insufficient data`.
+- **Full-Corpus Real Validation (All 857 VALORANT Series)**: Across 160 teams, 13 maps, and **196,920 tested hypotheses**, **127 `held` Tells** survived strict permutation + BH-FDR (vs. **5,017 `broke`** and **5,796 `insufficient_data`** in top-5 views), including **1 `held` Tell on Cloud9**, **2 `held` Tells on Cloud9 GC** (both positive in the untouched Lockbox), and **9 Operator-related `held` Tells**—see [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md).
 
 ## Four Coach Screens
 
@@ -76,7 +77,7 @@ docs/        METHODOLOGY.md, SECURITY.md, AI_SHOWCASE.md, DEMO_SCRIPT.md
 ## Data Hygiene & Synthetic vs. Aggregate Notice
 
 - **This repository contains NO raw or derived GRID match data, and NO GRID metadata CSVs (`meta/`, `series.csv`, etc.).**
-- The public static build and GitHub Pages demo ship **only** with the clearly labeled **Synthetic Demo Dataset** (`web/public/data/synthetic/`).
+- The public static build and GitHub Pages demo ship **only** with the clearly labeled **Synthetic Demo Dataset** (`web/public/data/synthetic/`) and automatically hide the `Aggregate` switcher when no local aggregate export is mounted.
 - To analyze official GRID matches locally, clone `stl-hackathon-2026-grid-starter` **outside** this project directory (e.g., `../stl-hackathon-2026-grid-starter`) and run `make real STL_DATA_DIR=../stl-hackathon-2026-grid-starter`.
 - In local development, Vite's dev middleware securely serves `../data/aggregate` at `/data/aggregate` on demand without copying files into `web/public/` or `web/dist/`.
 

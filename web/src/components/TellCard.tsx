@@ -140,7 +140,8 @@ export function TellCard({
         </div>
 
         <p className="coach-proof__ci">
-          {formatWilson(tell.heldout.conditional)} · Discovery:{" "}
+          {formatWilson(tell.heldout.conditional)}
+          {tell.q_value !== null ? ` · BH q=${tell.q_value.toFixed(3)}` : ""} · Discovery:{" "}
           <strong>
             {tell.discovery.conditional.k}/{tell.discovery.conditional.n} (
             {formatPct(tell.discovery.conditional.rate)}, {formatLift(tell.discovery.lift)})
