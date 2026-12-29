@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tell.local/contracts/v1/thresholds.schema.json",
+  "title": "TELL Thresholds Configuration (v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "discovery_split_ratio",
+    "min_discovery_n",
+    "min_heldout_n",
+    "min_discovery_lift",
+    "min_heldout_lift",
+    "max_tells_per_view",
+    "defender_snapshot_seconds",
+    "early_utility_window_seconds"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "discovery_split_ratio": { "type": "number", "exclusiveMinimum": 0.1, "exclusiveMaximum": 0.9 },
+    "min_discovery_n": { "type": "integer", "minimum": 1 },
+    "min_heldout_n": { "type": "integer", "minimum": 1 },
+    "min_discovery_lift": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+    "min_heldout_lift": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+    "max_tells_per_view": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "defender_snapshot_seconds": { "type": "integer", "minimum": 1, "maximum": 60 },
+    "early_utility_window_seconds": { "type": "integer", "minimum": 1, "maximum": 60 }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "discovery_split_ratio": 0.6,
+  "min_discovery_n": 8,
+  "min_heldout_n": 5,
+  "min_discovery_lift": 0.08,
+  "min_heldout_lift": 0.03,
+  "max_tells_per_view": 5,
+  "defender_snapshot_seconds": 15,
+  "early_utility_window_seconds": 15
+}

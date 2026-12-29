@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tell.local/contracts/v1/manifest.schema.json",
+  "title": "TELL Dataset Manifest (v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pipeline_version",
+    "dataset_kind",
+    "dataset_label",
+    "hypotheses_tested",
+    "thresholds",
+    "mirror_team_ids",
+    "maps",
+    "teams"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "pipeline_version": { "type": "string", "minLength": 1 },
+    "dataset_kind": { "enum": ["aggregate", "synthetic"] },
+    "dataset_label": { "type": "string", "minLength": 1 },
+    "hypotheses_tested": { "type": "integer", "minimum": 0 },
+    "thresholds": { "$ref": "thresholds.schema.json" },
+    "mirror_team_ids": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cloud9", "cloud9_gc"],
+      "properties": {
+        "cloud9": { "type": ["string", "null"] },
+        "cloud9_gc": { "type": ["string", "null"] }
+      }
+    },
+    "maps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["map_id", "display_name", "coordinate_bounds", "zones"],
+        "properties": {
+          "map_id": { "type": "string", "minLength": 1 },
+          "display_name": { "type": "string", "minLength": 1 },
+          "coordinate_bounds": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["min_x", "max_x", "min_y", "max_y"],
+            "properties": {
+              "min_x": { "type": "number" },
+              "max_x": { "type": "number" },
+              "min_y": { "type": "number" },
+              "max_y": { "type": "number" }
+            }
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["zone_id", "label", "x_min", "x_max", "y_min", "y_max"],
+              "properties": {
+                "zone_id": { "type": "string", "minLength": 1 },
+                "label": { "type": "string", "minLength": 1 },
+                "x_min": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+                "x_max": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+                "y_min": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+                "y_max": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "teams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["team_id", "display_name", "series_count", "maps_played", "data_file"],
+        "properties": {
+          "team_id": { "type": "string", "minLength": 1 },
+          "display_name": { "type": "string", "minLength": 1 },
+          "series_count": { "type": "integer", "minimum": 0 },
+          "maps_played": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "data_file": {
+            "type": "string",
+            "pattern": "^teams/[A-Za-z0-9_-]+\\.json$"
+          }
+        }
+      }
+    }
+  }
+}

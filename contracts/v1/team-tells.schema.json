@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tell.local/contracts/v1/team-tells.schema.json",
+  "title": "TELL Per-Team Tells and Evidence (v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dataset_kind",
+    "team_id",
+    "display_name",
+    "hypotheses_tested",
+    "views"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "dataset_kind": { "enum": ["aggregate", "synthetic"] },
+    "team_id": { "type": "string", "minLength": 1 },
+    "display_name": { "type": "string", "minLength": 1 },
+    "hypotheses_tested": { "type": "integer", "minimum": 0 },
+    "views": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["map_id", "side", "tells"],
+        "properties": {
+          "map_id": { "type": "string", "minLength": 1 },
+          "side": { "enum": ["attack", "defense"] },
+          "tells": {
+            "type": "array",
+            "maxItems": 5,
+            "items": { "$ref": "#/$defs/TellCard" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "MetricEstimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["k", "n", "rate", "ci_low", "ci_high"],
+      "properties": {
+        "k": { "type": "integer", "minimum": 0 },
+        "n": { "type": "integer", "minimum": 0 },
+        "rate": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 },
+        "ci_low": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 },
+        "ci_high": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 }
+      }
+    },
+    "SplitMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseline", "conditional", "lift", "series_ids"],
+      "properties": {
+        "baseline": { "$ref": "#/$defs/MetricEstimate" },
+        "conditional": { "$ref": "#/$defs/MetricEstimate" },
+        "lift": { "type": ["number", "null"], "minimum": -1.0, "maximum": 1.0 },
+        "series_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "EvidencePoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "split", "zone_id", "kind"],
+      "properties": {
+        "x": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "y": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "split": { "enum": ["discovery", "heldout"] },
+        "zone_id": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "minLength": 1 }
+      }
+    },
+    "TellCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tell_id",
+        "condition_id",
+        "condition_label",
+        "behavior_id",
+        "behavior_label",
+        "position_semantics",
+        "status",
+        "discovery",
+        "heldout",
+        "evidence_points"
+      ],
+      "properties": {
+        "tell_id": { "type": "string", "minLength": 1 },
+        "condition_id": { "type": "string", "minLength": 1 },
+        "condition_label": { "type": "string", "minLength": 1 },
+        "behavior_id": { "type": "string", "minLength": 1 },
+        "behavior_label": { "type": "string", "minLength": 1 },
+        "position_semantics": {
+          "enum": ["cast_position", "contact_or_plant", "player_position"]
+        },
+        "status": { "enum": ["held", "broke", "insufficient_data"] },
+        "discovery": { "$ref": "#/$defs/SplitMetrics" },
+        "heldout": { "$ref": "#/$defs/SplitMetrics" },
+        "evidence_points": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EvidencePoint" }
+        }
+      }
+    }
+  }
+}
