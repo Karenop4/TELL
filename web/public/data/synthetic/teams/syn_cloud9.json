@@ -1,0 +1,305 @@
+{
+  "dataset_kind": "synthetic",
+  "display_name": "Cloud9 (Synthetic Demo)",
+  "hypotheses_tested": 180,
+  "schema_version": "1.0.0",
+  "team_id": "syn_cloud9",
+  "views": [
+    {
+      "map_id": "lotus",
+      "side": "attack",
+      "tells": [
+        {
+          "behavior_id": "early_utility_cast_west",
+          "behavior_label": "Early utility cast from West half (cast position, < 15s)",
+          "condition_id": "prev_round_won",
+          "condition_label": "After winning the previous round",
+          "discovery": {
+            "baseline": {
+              "ci_high": 0.531872,
+              "ci_low": 0.281185,
+              "k": 22,
+              "n": 55,
+              "rate": 0.4
+            },
+            "conditional": {
+              "ci_high": 0.857161,
+              "ci_low": 0.524234,
+              "k": 18,
+              "n": 25,
+              "rate": 0.72
+            },
+            "lift": 0.32,
+            "series_ids": [
+              "SYN-2001",
+              "SYN-2002",
+              "SYN-2003"
+            ]
+          },
+          "evidence_points": [
+            {
+              "kind": "ability_cast",
+              "split": "discovery",
+              "x": 0.24,
+              "y": 0.68,
+              "zone_id": "nw_wing"
+            },
+            {
+              "kind": "ability_cast",
+              "split": "heldout",
+              "x": 0.21,
+              "y": 0.61,
+              "zone_id": "nw_wing"
+            }
+          ],
+          "heldout": {
+            "baseline": {
+              "ci_high": 0.552821,
+              "ci_low": 0.255981,
+              "k": 15,
+              "n": 38,
+              "rate": 0.394737
+            },
+            "conditional": {
+              "ci_high": 0.858354,
+              "ci_low": 0.444044,
+              "k": 11,
+              "n": 16,
+              "rate": 0.6875
+            },
+            "lift": 0.292763,
+            "series_ids": [
+              "SYN-2004",
+              "SYN-2005"
+            ]
+          },
+          "position_semantics": "cast_position",
+          "status": "held",
+          "tell_id": "syn_c9_lotus_atk_1"
+        }
+      ]
+    },
+    {
+      "map_id": "lotus",
+      "side": "defense",
+      "tells": [
+        {
+          "behavior_id": "operator_zone_west",
+          "behavior_label": "Operator player anchors West half",
+          "condition_id": "operator_owned",
+          "condition_label": "When holding an Operator",
+          "discovery": {
+            "baseline": {
+              "ci_high": 0.501283,
+              "ci_low": 0.248007,
+              "k": 19,
+              "n": 52,
+              "rate": 0.365385
+            },
+            "conditional": {
+              "ci_high": 0.882786,
+              "ci_low": 0.453509,
+              "k": 10,
+              "n": 14,
+              "rate": 0.714286
+            },
+            "lift": 0.348901,
+            "series_ids": [
+              "SYN-2001",
+              "SYN-2002",
+              "SYN-2003"
+            ]
+          },
+          "evidence_points": [
+            {
+              "kind": "operator",
+              "split": "discovery",
+              "x": 0.22,
+              "y": 0.72,
+              "zone_id": "nw_wing"
+            },
+            {
+              "kind": "operator",
+              "split": "heldout",
+              "x": 0.19,
+              "y": 0.69,
+              "zone_id": "nw_wing"
+            }
+          ],
+          "heldout": {
+            "baseline": {
+              "ci_high": 0.52086,
+              "ci_low": 0.214879,
+              "k": 12,
+              "n": 34,
+              "rate": 0.352941
+            },
+            "conditional": {
+              "ci_high": 0.879416,
+              "ci_low": 0.354202,
+              "k": 6,
+              "n": 9,
+              "rate": 0.666667
+            },
+            "lift": 0.313726,
+            "series_ids": [
+              "SYN-2004",
+              "SYN-2005"
+            ]
+          },
+          "position_semantics": "player_position",
+          "status": "held",
+          "tell_id": "syn_c9_lotus_def_1"
+        }
+      ]
+    },
+    {
+      "map_id": "haven",
+      "side": "attack",
+      "tells": [
+        {
+          "behavior_id": "first_contact_or_plant_east",
+          "behavior_label": "First contact or plant hits East half",
+          "condition_id": "score_trailing",
+          "condition_label": "When trailing in round score",
+          "discovery": {
+            "baseline": {
+              "ci_high": 0.557187,
+              "ci_low": 0.288497,
+              "k": 20,
+              "n": 48,
+              "rate": 0.416667
+            },
+            "conditional": {
+              "ci_high": 0.846356,
+              "ci_low": 0.460104,
+              "k": 13,
+              "n": 19,
+              "rate": 0.684211
+            },
+            "lift": 0.267544,
+            "series_ids": [
+              "SYN-2001",
+              "SYN-2002",
+              "SYN-2003"
+            ]
+          },
+          "evidence_points": [
+            {
+              "kind": "plant",
+              "split": "discovery",
+              "x": 0.79,
+              "y": 0.66,
+              "zone_id": "ne_wing"
+            },
+            {
+              "kind": "plant",
+              "split": "heldout",
+              "x": 0.75,
+              "y": 0.62,
+              "zone_id": "ne_wing"
+            }
+          ],
+          "heldout": {
+            "baseline": {
+              "ci_high": 0.577784,
+              "ci_low": 0.26366,
+              "k": 14,
+              "n": 34,
+              "rate": 0.411765
+            },
+            "conditional": {
+              "ci_high": 0.836553,
+              "ci_low": 0.387644,
+              "k": 9,
+              "n": 14,
+              "rate": 0.642857
+            },
+            "lift": 0.231092,
+            "series_ids": [
+              "SYN-2004",
+              "SYN-2005"
+            ]
+          },
+          "position_semantics": "contact_or_plant",
+          "status": "held",
+          "tell_id": "syn_c9_haven_atk_1"
+        }
+      ]
+    },
+    {
+      "map_id": "haven",
+      "side": "defense",
+      "tells": [
+        {
+          "behavior_id": "defender_heavy_north_t15",
+          "behavior_label": "3+ defenders positioned in North half at t=15s",
+          "condition_id": "economy_full_buy",
+          "condition_label": "On full buy (loadout >= 18,000)",
+          "discovery": {
+            "baseline": {
+              "ci_high": 0.557666,
+              "ci_low": 0.29375,
+              "k": 21,
+              "n": 50,
+              "rate": 0.42
+            },
+            "conditional": {
+              "ci_high": 0.788406,
+              "ci_low": 0.4271,
+              "k": 15,
+              "n": 24,
+              "rate": 0.625
+            },
+            "lift": 0.205,
+            "series_ids": [
+              "SYN-2001",
+              "SYN-2002",
+              "SYN-2003"
+            ]
+          },
+          "evidence_points": [
+            {
+              "kind": "defender",
+              "split": "discovery",
+              "x": 0.51,
+              "y": 0.72,
+              "zone_id": "n_center"
+            },
+            {
+              "kind": "defender",
+              "split": "heldout",
+              "x": 0.48,
+              "y": 0.67,
+              "zone_id": "n_center"
+            }
+          ],
+          "heldout": {
+            "baseline": {
+              "ci_high": 0.5774,
+              "ci_low": 0.255196,
+              "k": 13,
+              "n": 32,
+              "rate": 0.40625
+            },
+            "conditional": {
+              "ci_high": 0.69883,
+              "ci_low": 0.248095,
+              "k": 7,
+              "n": 15,
+              "rate": 0.466667
+            },
+            "lift": 0.060417,
+            "series_ids": [
+              "SYN-2004",
+              "SYN-2005"
+            ]
+          },
+          "position_semantics": "player_position",
+          "status": "held",
+          "tell_id": "syn_c9_haven_def_1"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,700 @@
+{
+  "dataset_kind": "synthetic",
+  "display_name": "Apex Vanguard (Synthetic)",
+  "hypotheses_tested": 180,
+  "schema_version": "1.0.0",
+  "team_id": "syn_rival_alpha",
+  "views": [
+    {
+      "map_id": "lotus",
+      "side": "attack",
+      "tells": [
+        {
+          "behavior_id": "first_contact_or_plant_west",
+          "behavior_label": "First contact or plant hits West half",
+          "condition_id": "prev_round_lost",
+          "condition_label": "After losing the previous round",
+          "discovery": {
+            "baseline": {
+              "ci_high": 0.526339,
+              "ci_low": 0.285695,
+              "k": 24,
+              "n": 60,
+              "rate": 0.4
+            },
+            "conditional": {
+              "ci_high": 0.862956,
+              "ci_low": 0.53917,
+              "k": 19,
+              "n": 26,
+              "rate": 0.730769
+            },
+            "lift": 0.330769,
+            "series_ids": [
+              "SYN-1001",
+              "SYN-1002",
+              "SYN-1003",
+              "SYN-1004"
+            ]
+          },
+          "evidence_points": [
+            {
+              "kind": "plant",
+              "split": "discovery",
+              "x": 0.22,
+              "y": 0.71,
+              "zone_id": "nw_wing"
+            },
+            {
+              "kind": "contact",
+              "split": "discovery",
+              "x": 0.26,
+              "y": 0.66,
+              "zone_id": "nw_wing"
+            },
+            {
+              "kind": "plant",
+              "split": "heldout",
+              "x": 0.19,
+              "y": 0.62,
+              "zone_id": "nw_wing"
+            },
+            {
+              "kind": "plant",
+              "split": "heldout",
+              "x": 0.28,
+              "y": 0.74,
+              "zone_id": "nw_wing"
+            }
+          ],
+          "heldout": {
+            "baseline": {
+              "ci_high": 0.554041,
+              "ci_low": 0.263483,
+              "k": 16,
+              "n": 40,
+              "rate": 0.4
+            },
+            "conditional": {
+              "ci_high": 0.837212,
+              "ci_low": 0.437495,
+              "k": 12,
+              "n": 18,
+              "rate": 0.666667
+            },
+            "lift": 0.266667,
+            "series_ids": [
+              "SYN-1005",
+              "SYN-1006",
+              "SYN-1007"
+            ]
+          },
+          "position_semantics": "contact_or_plant",
+          "status": "held",
+          "tell_id": "syn_alpha_lotus_atk_1"
+        },
+        {
+          "behavior_id": "early_utility_cast_east",
+          "behavior_label": "Early utility cast from East half (cast position, < 15s)",
+          "condition_id": "economy_low_buy",
+          "condition_label": "On low-economy buy (loadout < 15,000)",
+          "discovery": {
+            "baseline": {
+              "ci_high": 0.459431,
+              "ci_low": 0.227293,
+              "k": 20,
+              "n": 60,
+              "rate": 0.333333
+            },
+            "conditional": {
+              "ci_high": 0.815188,
+              "ci_low": 0.38641,
+              "k": 10,
+              "n": 16,
+              "rate": 0.625
+            },
+            "lift": 0.291667,
+            "series_ids": [
+              "SYN-1001",
+              "SYN-1002",
+              "SYN-1003",
+              "SYN-1004"
+            ]
+          },
+          "evidence_points": [
+            {
+              "kind": "ability_cast",
+              "split": "discovery",
+              "x": 0.78,
+              "y": 0.34,
+              "zone_id": "se_wing"
+            },
+            {
+              "kind": "ability_cast",
+              "split": "discovery",
+              "x": 0.72,
+              "y": 0.41,
+              "zone_id": "se_wing"
+            },
+            {
+              "kind": "ability_cast",
+              "split": "heldout",
+              "x": 0.81,
+              "y": 0.38,
+              "zone_id": "se_wing"
+            }
+          ],
+          "heldout": {
+            "baseline": {
+              "ci_high": 0.504941,
+              "ci_low": 0.221345,
+              "k": 14,
+              "n": 40,
+              "rate": 0.35
+            },
+            "conditional": {
+              "ci_high": 0.83182,
+              "ci_low": 0.312674,
+              "k": 6,
+              "n": 10,
+              "rate": 0.6
+            },
+            "lift": 0.25,
+            "series_ids": [
+              "SYN-1005",
+              "SYN-1006",
+              "SYN-1007"
+            ]
+          },
+          "position_semantics": "cast_position",
+          "status": "held",
+          "tell_id": "syn_alpha_lotus_atk_2"
+        },
+        {
+          "behavior_id": "first_contact_or_plant_north",
+          "behavior_label": "First contact or plant hits North half",
+          "condition_id": "score_trailing",
+          "condition_label": "When trailing in round score",
+          "discovery": {
+            "baseline": {
+              "ci_high": 0.591066,
+              "ci_low": 0.346279,
+              "k": 28,
+              "n": 60,
+              "rate": 0.466667
+            },
+            "conditional": {
+              "ci_high": 0.820278,
+              "ci_low": 0.467063,
+              "k": 16,
+              "n": 24,
+              "rate": 0.666667
+            },
+            "lift": 0.2,
+            "series_ids": [
+              "SYN-1001",
+              "SYN-1002",
+              "SYN-1003",
+              "SYN-1004"
+            ]
+          },
+          "evidence_points": [
+            {
+              "kind": "contact",
+              "split": "discovery",
+              "x": 0.44,
+              "y": 0.78,
+              "zone_id": "n_center"
+            },
+            {
+              "kind": "contact",
+              "split": "heldout",
+              "x": 0.56,
+              "y": 0.28,
+              "zone_id": "s_center"
+            }
+          ],
+          "heldout": {
+            "baseline": {
+              "ci_high": 0.648005,
+              "ci_low": 0.351995,
+              "k": 20,
+              "n": 40,
+              "rate": 0.5
+            },
+            "conditional": {
+              "ci_high": 0.668214,
+              "ci_low": 0.230987,
+              "k": 7,
+              "n": 16,
+              "rate": 0.4375
+            },
+            "lift": -0.0625,
+            "series_ids": [
+              "SYN-1005",
+              "SYN-1006",
+              "SYN-1007"
+            ]
+          },
+          "position_semantics": "contact_or_plant",
+          "status": "broke",
+          "tell_id": "syn_alpha_lotus_atk_3"
+        }
+      ]
+    },
+    {
+      "map_id": "lotus",
+      "side": "defense",
+      "tells": [
+        {
+          "behavior_id": "operator_zone_east",
+          "behavior_label": "Operator player anchors East half",
+          "condition_id": "operator_owned",
+          "condition_label": "When holding an Operator",
+          "discovery": {
+            "baseline": {
+              "ci_high": 0.46639,
+              "ci_low": 0.222414,
+              "k": 18,
+              "n": 54,
+              "rate": 0.333333
+            },
+            "conditional": {
+              "ci_high": 0.924286,
+              "ci_low": 0.524108,
+              "k": 11,
+              "n": 14,
+              "rate": 0.785714
+            },
+            "lift": 0.452381,
+            "series_ids": [
+              "SYN-1001",
+              "SYN-1002",
+              "SYN-1003",
+              "SYN-1004"
+            ]
+          },
+          "evidence_points": [
+            {
+              "kind": "operator",
+              "split": "discovery",
+              "x": 0.76,
+              "y": 0.77,
+              "zone_id": "ne_wing"
+            },
+            {
+              "kind": "operator",
+              "split": "discovery",
+              "x": 0.79,
+              "y": 0.72,
+              "zone_id": "ne_wing"
+            },
+            {
+              "kind": "operator",
+              "split": "heldout",
+              "x": 0.73,
+              "y": 0.82,
+              "zone_id": "ne_wing"
+            }
+          ],
+          "heldout": {
+            "baseline": {
+              "ci_high": 0.49666,
+              "ci_low": 0.202146,
+              "k": 12,
+              "n": 36,
+              "rate": 0.333333
+            },
+            "conditional": {
+              "ci_high": 0.936775,
+              "ci_low": 0.452589,
+              "k": 7,
+              "n": 9,
+              "rate": 0.777778
+            },
+            "lift": 0.444445,
+            "series_ids": [
+              "SYN-1005",
+              "SYN-1006",
+              "SYN-1007"
+            ]
+          },
+          "position_semantics": "player_position",
+          "status": "held",
+          "tell_id": "syn_alpha_lotus_def_1"
+        },
+        {
+          "behavior_id": "defender_heavy_west_t15",
+          "behavior_label": "3+ defenders positioned in West half at t=15s",
+          "condition_id": "pistol_won_aftermath",
+          "condition_label": "Round immediately after winning pistol",
+          "discovery": {
+            "baseline": {
+              "ci_high": 0.485152,
+              "ci_low": 0.23823,
+              "k": 19,
+              "n": 54,
+              "rate": 0.351852
+            },
+            "conditional": {
+              "ci_high": 0.963776,
+              "ci_low": 0.375535,
+              "k": 4,
+              "n": 5,
+              "rate": 0.8
+            },
+            "lift": 0.448148,
+            "series_ids": [
+              "SYN-1001",
+              "SYN-1002"
+            ]
+          },
+          "evidence_points": [
+            {
+              "kind": "defender",
+              "split": "discovery",
+              "x": 0.25,
+              "y": 0.65,
+              "zone_id": "nw_wing"
+            },
+            {
+              "kind": "defender",
+              "split": "heldout",
+              "x": 0.29,
+              "y": 0.58,
+              "zone_id": "nw_wing"
+            }
+          ],
+          "heldout": {
+            "baseline": {
+              "ci_high": 0.524249,
+              "ci_low": 0.224756,
+              "k": 13,
+              "n": 36,
+              "rate": 0.361111
+            },
+            "conditional": {
+              "ci_high": 0.938508,
+              "ci_low": 0.20766,
+              "k": 2,
+              "n": 3,
+              "rate": 0.666667
+            },
+            "lift": 0.305556,
+            "series_ids": [
+              "SYN-1005",
+              "SYN-1006"
+            ]
+          },
+          "position_semantics": "player_position",
+          "status": "insufficient_data",
+          "tell_id": "syn_alpha_lotus_def_2"
+        }
+      ]
+    },
+    {
+      "map_id": "haven",
+      "side": "attack",
+      "tells": [
+        {
+          "behavior_id": "early_utility_ultra_fast_cast",
+          "behavior_label": "2+ abilities cast in first 5s (cast position)",
+          "condition_id": "economy_full_buy",
+          "condition_label": "On full buy (loadout >= 18,000)",
+          "discovery": {
+            "baseline": {
+              "ci_high": 0.523666,
+              "ci_low": 0.275804,
+              "k": 22,
+              "n": 56,
+              "rate": 0.392857
+            },
+            "conditional": {
+              "ci_high": 0.775714,
+              "ci_low": 0.425349,
+              "k": 16,
+              "n": 26,
+              "rate": 0.615385
+            },
+            "lift": 0.222528,
+            "series_ids": [
+              "SYN-1001",
+              "SYN-1002",
+              "SYN-1003",
+              "SYN-1004"
+            ]
+          },
+          "evidence_points": [
+            {
+              "kind": "ability_cast",
+              "split": "discovery",
+              "x": 0.48,
+              "y": 0.34,
+              "zone_id": "s_center"
+            },
+            {
+              "kind": "ability_cast",
+              "split": "heldout",
+              "x": 0.52,
+              "y": 0.37,
+              "zone_id": "s_center"
+            }
+          ],
+          "heldout": {
+            "baseline": {
+              "ci_high": 0.552821,
+              "ci_low": 0.255981,
+              "k": 15,
+              "n": 38,
+              "rate": 0.394737
+            },
+            "conditional": {
+              "ci_high": 0.783889,
+              "ci_low": 0.360054,
+              "k": 10,
+              "n": 17,
+              "rate": 0.588235
+            },
+            "lift": 0.193498,
+            "series_ids": [
+              "SYN-1005",
+              "SYN-1006",
+              "SYN-1007"
+            ]
+          },
+          "position_semantics": "cast_position",
+          "status": "held",
+          "tell_id": "syn_alpha_haven_atk_1"
+        }
+      ]
+    },
+    {
+      "map_id": "haven",
+      "side": "defense",
+      "tells": [
+        {
+          "behavior_id": "operator_zone_west",
+          "behavior_label": "Operator player anchors West half",
+          "condition_id": "operator_owned",
+          "condition_label": "When holding an Operator",
+          "discovery": {
+            "baseline": {
+              "ci_high": 0.474599,
+              "ci_low": 0.216768,
+              "k": 16,
+              "n": 48,
+              "rate": 0.333333
+            },
+            "conditional": {
+              "ci_high": 0.873193,
+              "ci_low": 0.423693,
+              "k": 9,
+              "n": 13,
+              "rate": 0.692308
+            },
+            "lift": 0.358975,
+            "series_ids": [
+              "SYN-1001",
+              "SYN-1002",
+              "SYN-1003",
+              "SYN-1004"
+            ]
+          },
+          "evidence_points": [
+            {
+              "kind": "operator",
+              "split": "discovery",
+              "x": 0.18,
+              "y": 0.74,
+              "zone_id": "nw_wing"
+            },
+            {
+              "kind": "operator",
+              "split": "heldout",
+              "x": 0.21,
+              "y": 0.71,
+              "zone_id": "nw_wing"
+            }
+          ],
+          "heldout": {
+            "baseline": {
+              "ci_high": 0.516889,
+              "ci_low": 0.204104,
+              "k": 11,
+              "n": 32,
+              "rate": 0.34375
+            },
+            "conditional": {
+              "ci_high": 0.879416,
+              "ci_low": 0.354202,
+              "k": 6,
+              "n": 9,
+              "rate": 0.666667
+            },
+            "lift": 0.322917,
+            "series_ids": [
+              "SYN-1005",
+              "SYN-1006",
+              "SYN-1007"
+            ]
+          },
+          "position_semantics": "player_position",
+          "status": "held",
+          "tell_id": "syn_alpha_haven_def_1"
+        }
+      ]
+    },
+    {
+      "map_id": "ascent",
+      "side": "attack",
+      "tells": [
+        {
+          "behavior_id": "early_utility_cast_west",
+          "behavior_label": "Early utility cast from West half (cast position, < 15s)",
+          "condition_id": "prev_round_won",
+          "condition_label": "After winning the previous round",
+          "discovery": {
+            "baseline": {
+              "ci_high": 0.518496,
+              "ci_low": 0.258628,
+              "k": 19,
+              "n": 50,
+              "rate": 0.38
+            },
+            "conditional": {
+              "ci_high": 0.788406,
+              "ci_low": 0.4271,
+              "k": 15,
+              "n": 24,
+              "rate": 0.625
+            },
+            "lift": 0.245,
+            "series_ids": [
+              "SYN-1001",
+              "SYN-1002",
+              "SYN-1003",
+              "SYN-1004"
+            ]
+          },
+          "evidence_points": [
+            {
+              "kind": "ability_cast",
+              "split": "discovery",
+              "x": 0.27,
+              "y": 0.42,
+              "zone_id": "sw_sector"
+            },
+            {
+              "kind": "ability_cast",
+              "split": "heldout",
+              "x": 0.31,
+              "y": 0.46,
+              "zone_id": "sw_sector"
+            }
+          ],
+          "heldout": {
+            "baseline": {
+              "ci_high": 0.54959,
+              "ci_low": 0.239002,
+              "k": 13,
+              "n": 34,
+              "rate": 0.382353
+            },
+            "conditional": {
+              "ci_high": 0.801755,
+              "ci_low": 0.357468,
+              "k": 9,
+              "n": 15,
+              "rate": 0.6
+            },
+            "lift": 0.217647,
+            "series_ids": [
+              "SYN-1005",
+              "SYN-1006",
+              "SYN-1007"
+            ]
+          },
+          "position_semantics": "cast_position",
+          "status": "held",
+          "tell_id": "syn_alpha_ascent_atk_1"
+        }
+      ]
+    },
+    {
+      "map_id": "ascent",
+      "side": "defense",
+      "tells": [
+        {
+          "behavior_id": "defender_heavy_east_t15",
+          "behavior_label": "3+ defenders positioned in East half at t=15s",
+          "condition_id": "operator_lost_prev",
+          "condition_label": "Round immediately after losing an Operator",
+          "discovery": {
+            "baseline": {
+              "ci_high": 0.538186,
+              "ci_low": 0.276084,
+              "k": 20,
+              "n": 50,
+              "rate": 0.4
+            },
+            "conditional": {
+              "ci_high": 0.892209,
+              "ci_low": 0.396778,
+              "k": 7,
+              "n": 10,
+              "rate": 0.7
+            },
+            "lift": 0.3,
+            "series_ids": [
+              "SYN-1001",
+              "SYN-1002",
+              "SYN-1003",
+              "SYN-1004"
+            ]
+          },
+          "evidence_points": [
+            {
+              "kind": "defender",
+              "split": "discovery",
+              "x": 0.76,
+              "y": 0.68,
+              "zone_id": "ne_sector"
+            },
+            {
+              "kind": "defender",
+              "split": "heldout",
+              "x": 0.71,
+              "y": 0.61,
+              "zone_id": "ne_sector"
+            }
+          ],
+          "heldout": {
+            "baseline": {
+              "ci_high": 0.577784,
+              "ci_low": 0.26366,
+              "k": 14,
+              "n": 34,
+              "rate": 0.411765
+            },
+            "conditional": {
+              "ci_high": 0.749542,
+              "ci_low": 0.15822,
+              "k": 3,
+              "n": 7,
+              "rate": 0.428571
+            },
+            "lift": 0.016806,
+            "series_ids": [
+              "SYN-1005",
+              "SYN-1006",
+              "SYN-1007"
+            ]
+          },
+          "position_semantics": "player_position",
+          "status": "broke",
+          "tell_id": "syn_alpha_ascent_def_1"
+        }
+      ]
+    }
+  ]
+}
