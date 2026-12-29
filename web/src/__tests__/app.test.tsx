@@ -5,6 +5,7 @@ import alphaJson from "../../public/data/synthetic/teams/syn_rival_alpha.json";
 import c9Json from "../../public/data/synthetic/teams/syn_cloud9.json";
 import c9gcJson from "../../public/data/synthetic/teams/syn_cloud9_gc.json";
 import { App } from "../App";
+import { toggleRoundCondition } from "../components/RoundSituationFilter";
 import { parseManifest } from "../contracts/types";
 
 const SYNTHETIC_FILES: Record<string, unknown> = {
@@ -132,25 +133,28 @@ describe("TELL Web App — Coach Flows & Security", () => {
     });
   });
 
-  it("filters and highlights active Tells via the Live Round Situation bar", async () => {
+  it("disables inapplicable Round State chips and filters active Tells cleanly", async () => {
     render(<App />);
     await waitFor(() => {
       expect(screen.getByText(/After losing the previous round/i)).toBeInTheDocument();
     });
 
-    // Activate "Lost prev round" — should surface only matching Tell with "Triggers now"
+    // Conditions without any Tell on Lotus Attack must be disabled
+    expect(screen.getByRole("button", { name: /Won prev round/i })).toBeDisabled();
+
+    // Activate enabled condition "Lost prev round" — surfaces matching Tell with "Triggers now"
     fireEvent.click(screen.getByRole("button", { name: /Lost prev round/i }));
     expect(screen.getByText(/LIVE CALL: 1 verified Tell triggers/i)).toBeInTheDocument();
     expect(screen.getByText(/Triggers now/i)).toBeInTheDocument();
     expect(screen.getAllByRole("article")).toHaveLength(1);
 
-    // Mutually exclusive toggle: "Won prev round" replaces "Lost prev round" and shows play-default state
-    fireEvent.click(screen.getByRole("button", { name: /Won prev round/i }));
-    expect(screen.getByText(/No Tell triggered for this round situation/i)).toBeInTheDocument();
-
     // Reset restores all 3 cards on Lotus Attack
-    fireEvent.click(screen.getByRole("button", { name: /Show all 3 Tells/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Reset \(1\)/i }));
     expect(screen.getAllByRole("article")).toHaveLength(3);
+
+    // Pure helper resolves mutually exclusive condition pairs
+    const afterWin = toggleRoundCondition(["prev_round_lost"], "prev_round_won");
+    expect(afterWin).toEqual(["prev_round_won"]);
   });
 
   it("renders HTML/script characters in team names as escaped plain text", async () => {

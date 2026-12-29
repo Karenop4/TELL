@@ -127,10 +127,19 @@ export function RoundSituationFilter({
             const isActive = activeConditions.includes(opt.id);
             const hasHeld = heldConditions.has(opt.id);
             const hasAny = presentConditions.has(opt.id);
+            const isDisabled = !hasAny;
             return (
               <button
                 key={opt.id}
                 type="button"
+                disabled={isDisabled}
+                title={
+                  hasHeld
+                    ? "Verified Tell available for this round condition"
+                    : hasAny
+                      ? "Recorded pattern available (non-held / low sample)"
+                      : "Does not apply — no recorded habit on this map and side"
+                }
                 className={[
                   "situation-chip",
                   isActive ? "situation-chip--active" : "",
@@ -138,7 +147,7 @@ export function RoundSituationFilter({
                     ? "situation-chip--has-held"
                     : hasAny
                       ? "situation-chip--has-data"
-                      : "situation-chip--muted",
+                      : "situation-chip--disabled",
                 ]
                   .filter(Boolean)
                   .join(" ")}
@@ -149,7 +158,7 @@ export function RoundSituationFilter({
               >
                 <span>{opt.label}</span>
                 {hasHeld && (
-                  <span className="situation-chip__dot" title="Verified Tell available">
+                  <span className="situation-chip__dot" aria-hidden="true">
                     ✓
                   </span>
                 )}
