@@ -5,6 +5,7 @@ interface TellCardProps {
   readonly tell: TellCardData;
   readonly rank: number;
   readonly onInspect: (tell: TellCardData) => void;
+  readonly triggersNow?: boolean;
 }
 
 export function formatPct(value: number | null): string {
@@ -43,7 +44,7 @@ function barWidth(rate: number | null): string {
   return `${Math.round(clamped * 100)}%`;
 }
 
-export function TellCard({ tell, rank, onInspect }: TellCardProps) {
+export function TellCard({ tell, rank, onInspect, triggersNow = false }: TellCardProps) {
   const heldLift = tell.heldout.lift;
   const liftTone =
     heldLift === null
@@ -56,7 +57,10 @@ export function TellCard({ tell, rank, onInspect }: TellCardProps) {
     <article className={`tell-card tell-card--${tell.status}`}>
       <div className="tell-card__header">
         <div className="tell-card__meta">
-          <span className="tell-rank">TELL #{rank}</span>
+          <div className="tell-card__rank-row">
+            <span className="tell-rank">TELL #{rank}</span>
+            {triggersNow && <span className="trigger-pill">● Triggers now</span>}
+          </div>
           <span className="tell-verdict">{STATUS_VERDICT[tell.status]}</span>
         </div>
         <StatusBadge status={tell.status} />

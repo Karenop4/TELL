@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type {
   MapMeta,
   Side,
@@ -5,6 +6,11 @@ import type {
   TeamTellsPayload,
   TellCardData,
 } from "../contracts/types";
+import {
+  RoundSituationFilter,
+  filterTellsBySituation,
+  toggleRoundCondition,
+} from "../components/RoundSituationFilter";
 import { TellCard } from "../components/TellCard";
 
 interface OpponentScreenProps {
@@ -40,6 +46,8 @@ export function OpponentScreen({
   title = "Opponent Scouting",
   subtitle = "Pick a team, map, and side to see at most 5 ranked conditional habits.",
 }: OpponentScreenProps) {
+  const [activeConditions, setActiveConditions] = useState<readonly string[]>([]);
+
   const activeTeam = teams.find((t) => t.team_id === selectedTeamId);
   const availableMaps = maps.filter(
     (m) => !activeTeam || activeTeam.maps_played.includes(m.map_id),
@@ -47,12 +55,21 @@ export function OpponentScreen({
   const activeView = teamPayload?.views.find(
     (v) => v.map_id === selectedMapId && v.side === selectedSide,
   );
-  const tells = (activeView?.tells ?? []).slice(0, 5);
-  const heldCount = tells.filter((t) => t.status === "held").length;
-  const brokeCount = tells.filter((t) => t.status === "broke").length;
-  const insuffCount = tells.filter((t) => t.status === "insufficient_data").length;
-  const coachTakeaway =
-    heldCount > 0
+  const allTells = (activeView?.tells ?? []).slice(0, 5);
+  const isFiltering = activeConditions.length > 0;
+  const visibleTells = filterTellsBySituation(allTells, activeConditions);
+
+  const heldCount = visibleTells.filter((t) => t.status === "held").length;
+  const brokeCount = visibleTells.filter((t) => t.status === "broke").length;
+  const insuffCount = visibleTells.filter((t) => t.status === "insufficient_data").length;
+
+  const coachTakeaway = isFiltering
+    ? heldCount > 0
+      ? `LIVE CALL: ${heldCount} verified ${heldCount === 1 ? "Tell triggers" : "Tells trigger"} under this round situation.`
+      : visibleTells.length > 0
+        ? "CAUTION: Matching patterns did not hold out-of-sample — do not gamble on them."
+        : "No Tell triggers for this round state — play default."
+    : heldCount > 0
       ? `Start with the ${heldCount} green Verified ${heldCount === 1 ? "Tell" : "Tells"} — ${heldCount === 1 ? "it" : "they"} repeated in later matches.`
       : "No habits held up on later matches here yet — avoid over-prepping on noise.";
 
@@ -69,6 +86,7 @@ export function OpponentScreen({
           <select
             value={selectedTeamId}
             onChange={(e) => {
+              setActiveConditions([]);
               onSelectTeam(e.target.value);
             }}
           >
@@ -85,6 +103,7 @@ export function OpponentScreen({
           <select
             value={selectedMapId}
             onChange={(e) => {
+              setActiveConditions([]);
               onSelectMap(e.target.value);
             }}
           >
@@ -104,6 +123,7 @@ export function OpponentScreen({
               className={`btn-toggle ${selectedSide === "attack" ? "btn-toggle--active" : ""}`}
               aria-pressed={selectedSide === "attack"}
               onClick={() => {
+                setActiveConditions([]);
                 onSelectSide("attack");
               }}
             >
@@ -114,6 +134,7 @@ export function OpponentScreen({
               className={`btn-toggle ${selectedSide === "defense" ? "btn-toggle--active" : ""}`}
               aria-pressed={selectedSide === "defense"}
               onClick={() => {
+                setActiveConditions([]);
                 onSelectSide("defense");
               }}
             >
@@ -123,6 +144,19 @@ export function OpponentScreen({
         </div>
       </div>
 
+      {!loading && !error && allTells.length > 0 && (
+        <RoundSituationFilter
+          activeConditions={activeConditions}
+          tells={allTells}
+          onToggle={(cid) => {
+            setActiveConditions((prev) => toggleRoundCondition(prev, cid));
+          }}
+          onClear={() => {
+            setActiveConditions([]);
+          }}
+        />
+      )}
+
       {loading && <p className="state-message">Loading team tells…</p>}
       {error && (
         <p className="state-message state-message--error" role="alert">
@@ -130,7 +164,7 @@ export function OpponentScreen({
         </p>
       )}
 
-      {!loading && !error && tells.length === 0 && (
+      {!loading && !error && allTells.length === 0 && (
         <div className="empty-state">
           <h3>No Tells recorded for this view</h3>
           <p>
@@ -140,9 +174,12 @@ export function OpponentScreen({
         </div>
       )}
 
-      {!loading && !error && tells.length > 0 && (
+      {!loading && !error && allTells.length > 0 && (
         <>
-          <div className="coach-summary" role="status">
+          <div
+            className={`coach-summary ${isFiltering && heldCount > 0 ? "coach-summary--live" : ""}`}
+            role="status"
+          >
             <div className="coach-summary__counts">
               <span className="summary-chip summary-chip--held">✓ {heldCount} Held</span>
               <span className="summary-chip summary-chip--broke">✕ {brokeCount} Broke</span>
@@ -153,18 +190,38 @@ export function OpponentScreen({
             <p className="coach-summary__note">{coachTakeaway}</p>
           </div>
 
-          <div className="tell-grid">
-            {tells.map((tell, index) => (
-              <TellCard
-                key={tell.tell_id}
-                tell={tell}
-                rank={index + 1}
-                onInspect={(item) => {
-                  onInspectTell(item, selectedMapId, selectedSide);
+          {visibleTells.length === 0 ? (
+            <div className="empty-state">
+              <h3>No Tell triggered for this round situation</h3>
+              <p>
+                None of the top ranked habits on <strong>{selectedMapId}</strong> ({selectedSide})
+                match the selected round conditions. Play default or reset the situation filter.
+              </p>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  setActiveConditions([]);
                 }}
-              />
-            ))}
-          </div>
+              >
+                Show all {allTells.length} Tells
+              </button>
+            </div>
+          ) : (
+            <div className="tell-grid">
+              {visibleTells.map((tell, index) => (
+                <TellCard
+                  key={tell.tell_id}
+                  tell={tell}
+                  rank={index + 1}
+                  triggersNow={isFiltering}
+                  onInspect={(item) => {
+                    onInspectTell(item, selectedMapId, selectedSide);
+                  }}
+                />
+              ))}
+            </div>
+          )}
         </>
       )}
     </section>

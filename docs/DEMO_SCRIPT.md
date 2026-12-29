@@ -7,7 +7,7 @@
 
 ## 0:25 – 1:05 | Screen 1: Opponent Scouting (Utility + Operator + Out-of-Sample Truth)
 - Stay on **Opponent**. Select **Apex Vanguard (Synthetic)** → **Lotus** → **Attack**.
-- Highlight that TELL caps every view at **at most 5 Tell cards**, ranked strongest first.
+- Click **`Lost prev round`** in the **Live Round Check** bar to show a coach's 60-second timeout workflow: TELL immediately filters to the exact Tell that triggers right now (`● Triggers now`) and displays a `LIVE CALL` banner. Reset the filter to show all top cards (capped at **at most 5**).
 - Point out a **Held** card (`✓ Held`): exact `k/n`, Wilson 95% confidence interval, baseline vs. conditional rate, and positive lift in **both** earlier discovery series and later held-out series.
 - Point out a **Broke** card (`✕ Broke`): *"It looked strong in earlier matches, then broke later—TELL flags it instead of letting a coach game-plan around noise."*
 - Switch to **Defense** to showcase an **Operator Tendency** card (`When holding an Operator → Operator player anchors East half`) alongside an **Insufficient data** (`? Insufficient data`) card when sample size is too small.

@@ -279,6 +279,94 @@ body {
   border-radius: 3px;
 }
 
+.coach-summary--live {
+  background: var(--held-bg);
+  border-color: var(--held-border);
+  border-left-color: var(--held-border);
+}
+
+.situation-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 3px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.situation-bar__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.7rem;
+}
+
+.situation-bar__kicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.situation-bar__hint {
+  margin: 0.1rem 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.situation-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.situation-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 0.36rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.situation-chip:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.situation-chip--has-data {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.situation-chip--has-held {
+  color: var(--text);
+  border-color: var(--held-border);
+}
+
+.situation-chip--active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.situation-chip__dot {
+  font-size: 0.74rem;
+  color: var(--held-fg);
+}
+
+.situation-chip--active .situation-chip__dot {
+  color: #ffffff;
+}
+
 .coach-summary__counts {
   display: flex;
   flex-wrap: wrap;
@@ -369,6 +457,23 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
+}
+
+.tell-card__rank-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.trigger-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.45rem;
+  border-radius: 2px;
+  background: var(--accent);
+  color: #ffffff;
 }
 
 .tell-rank {
